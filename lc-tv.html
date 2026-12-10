@@ -1,0 +1,408 @@
+<!-- ===== LunyConnect Mode (X-Mas Meet-up 10.12.2026): a separate full-screen TV mode with its own slideshow. Quick menu → "LunyConnect Mode", Back leaves it. ===== -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Inter:wght@500;600;700&display=swap">
+<style>
+#lcm{position:fixed;inset:0;z-index:75;display:none;overflow:hidden;color:#1F1F21;font-family:"Inter",system-ui,sans-serif;
+  background:radial-gradient(80% 60% at 85% 10%,#FFFFFF 0%,rgba(255,255,255,0) 60%),linear-gradient(165deg,#F1FAFD 0%,#D6EFF8 42%,#A6DAEE 100%);--v:calc(min(1vw,1.78vh))}
+body.lcm-on #lcm{display:block}
+body.lcm-on .app,body.lcm-on #amb{visibility:hidden}
+#lcm *{box-sizing:border-box}
+#lcm .lc-disp{font-family:"Montserrat","Archivo",sans-serif;font-weight:900;letter-spacing:-.02em;line-height:.95}
+#lcm .lc-lbl{font-family:"Montserrat",sans-serif;font-weight:700;font-size:calc(var(--v)*.85);letter-spacing:.18em;text-transform:uppercase;color:#4F6570}
+#lcm .tree{position:absolute;width:0;height:0;border-left:calc(var(--v)*11) solid transparent;border-right:calc(var(--v)*11) solid transparent;border-bottom:calc(var(--v)*24) solid rgba(255,255,255,.35);filter:drop-shadow(0 0 1px rgba(255,255,255,.9))}
+#lcm .flakes i{position:absolute;top:-2vh;border-radius:50%;background:#fff;will-change:transform;animation:lcfall linear infinite}
+@keyframes lcfall{to{transform:translate3d(var(--dx),106vh,0)}}
+#lcm .hdr{position:absolute;left:4vw;right:4vw;top:3.2vh;display:flex;align-items:center;gap:calc(var(--v)*2);z-index:5}
+#lcm .hdr .lclogo{height:calc(var(--v)*5.6);width:auto}
+#lcm .pill{background:#fff;border-radius:99px;padding:calc(var(--v)*.8) calc(var(--v)*1.6);font:800 calc(var(--v)*.95) Montserrat;letter-spacing:.18em;text-transform:uppercase;box-shadow:0 4px 18px rgba(47,134,168,.15)}
+#lcm .hdr .sp{flex:1}
+#lcm .cnt{display:flex;align-items:baseline;gap:calc(var(--v)*.7);font:900 calc(var(--v)*2.4) Montserrat}
+#lcm .cnt small{font:700 calc(var(--v)*.85) Montserrat;letter-spacing:.16em;text-transform:uppercase;color:#4F6570}
+#lcm .clk{font:900 calc(var(--v)*2.4) Montserrat;font-variant-numeric:tabular-nums}
+#lcm .dots{display:flex;gap:calc(var(--v)*.5)}
+#lcm .dots b{width:calc(var(--v)*2.2);height:calc(var(--v)*.45);border-radius:9px;background:rgba(31,31,33,.15)}
+#lcm .dots b.on{background:#1F1F21}
+#lcm .sl{position:absolute;left:4vw;right:4vw;top:16vh;bottom:21vh;opacity:0;transform:translate3d(0,2vh,0);transition:opacity .6s,transform .6s;pointer-events:none}
+#lcm .sl.on{opacity:1;transform:none}
+#lcm.nolane .sl{bottom:5vh}
+#lcm .glass{background:rgba(255,255,255,.72);border:1px solid rgba(255,255,255,.95);border-radius:calc(var(--v)*2.2);box-shadow:0 calc(var(--v)*1.2) calc(var(--v)*3.5) rgba(47,134,168,.16)}
+/* check-in */
+#lcm .ci{display:grid;grid-template-columns:1.25fr 1fr;gap:4vw;height:100%;align-items:center}
+#lcm .ci h1{font-size:calc(var(--v)*5.8);margin:calc(var(--v)*1) 0 calc(var(--v)*1.6)}
+#lcm .ci h1 span{color:#3FA9D3}
+#lcm .ci .steps{display:grid;gap:calc(var(--v)*1.1)}
+#lcm .ci .lc-st{display:flex;align-items:center;gap:calc(var(--v)*1.4);font:700 calc(var(--v)*1.75) Inter}
+#lcm .ci .lc-st b{width:calc(var(--v)*3.6);height:calc(var(--v)*3.6);border-radius:50%;background:#1F1F21;color:#fff;display:grid;place-items:center;font:900 calc(var(--v)*1.6) Montserrat;flex:none}
+#lcm .qrc{padding:calc(var(--v)*2.4);display:grid;justify-items:center;gap:calc(var(--v)*1.2)}
+#lcm .qrc .qr{width:calc(var(--v)*19);height:calc(var(--v)*19);background:#fff;border-radius:calc(var(--v)*1.2);padding:calc(var(--v)*1)}
+#lcm .qrc .qr svg{width:100%;height:100%;display:block}
+#lcm .qrc .u{font:800 calc(var(--v)*1.35) Montserrat;letter-spacing:.02em}
+#lcm .recent{display:none;gap:calc(var(--v)*.8);margin-top:calc(var(--v)*2.4);align-items:flex-end;min-height:calc(var(--v)*8)}
+#lcm .recent img{height:calc(var(--v)*8);image-rendering:pixelated;border-radius:calc(var(--v)*.8);box-shadow:0 4px 14px rgba(31,31,33,.15)}
+/* guestbook */
+#lcm .gbh,#lcm .lbh{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:calc(var(--v)*1.6)}
+#lcm .gbh h2,#lcm .lbh h2{font-size:calc(var(--v)*4.6);margin:0}
+#lcm .lc-gb{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(2,minmax(0,1fr));gap:calc(var(--v)*1.3);height:calc(100% - var(--v)*7)}
+#lcm .gbc{position:relative;min-height:0;padding:calc(var(--v)*1) calc(var(--v)*1.2);display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:calc(var(--v)*.4) calc(var(--v)*1);animation:lcpop .7s cubic-bezier(.2,1.4,.4,1) backwards;animation-delay:calc(var(--i)*70ms)}
+#lcm .gbc img{grid-row:2;grid-column:1;height:calc(var(--v)*4.6);align-self:end;image-rendering:pixelated;border-radius:calc(var(--v)*.7)}
+#lcm .gbc .sgw{grid-row:1;grid-column:1/3;min-height:0;border-bottom:2px dashed rgba(31,31,33,.12);margin-bottom:calc(var(--v)*.4)}
+#lcm .gbc svg{width:100%;height:100%;display:block}
+#lcm .gbc .lc-nm{grid-row:2;grid-column:2;align-self:center}
+#lcm .gbc .lc-nm{font:900 calc(var(--v)*1.35) Montserrat;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#lcm .gbc .lc-nm small{display:block;font:600 calc(var(--v)*.8) Inter;color:#4F6570;margin-top:.2em}
+@keyframes lcpop{from{opacity:0;transform:translate3d(0,3vh,0) scale(.9)}}
+/* parade */
+#lcm .lc-pr{position:absolute;inset:0}
+#lcm .hill{position:absolute;left:-10%;right:-10%;bottom:-38%;height:70%;border-radius:50%;background:linear-gradient(#FFFFFF,#E3F3FA)}
+#lcm .hill.h2{left:-30%;right:30%;bottom:-30%;height:58%;background:linear-gradient(#F7FCFE,#D9EFF8);opacity:.9}
+#lcm .walker{position:absolute;bottom:var(--y);left:0;will-change:transform;animation:lcwalk var(--d) linear infinite;animation-delay:var(--dl)}
+#lcm .walker .bob{animation:lcbob .5s steps(2,end) infinite;display:grid;justify-items:center}
+#lcm .walker img{height:var(--h);image-rendering:pixelated;display:block;filter:drop-shadow(0 calc(var(--v)*.5) 0 rgba(31,31,33,.12))}
+#lcm .tagn{margin-top:calc(var(--v)*.3);background:#1F1F21;color:#fff;border-radius:99px;padding:.25em .8em;font:800 calc(var(--v)*.95) Montserrat;white-space:nowrap}
+@keyframes lcwalk{from{transform:translate3d(-12vw,0,0)}to{transform:translate3d(104vw,0,0)}}
+@keyframes lcbob{50%{transform:translate3d(0,calc(var(--v)*-.5),0)}}
+#lcm .prtitle{position:absolute;left:0;top:0}
+#lcm .prtitle h2{font-size:calc(var(--v)*4.6);margin:0}
+/* leaderboard */
+#lcm .lb{display:grid;grid-template-columns:1.6fr 1fr;gap:3vw;height:calc(100% - var(--v)*7)}
+#lcm .lc-rows{display:grid;gap:calc(var(--v)*.55);align-content:start}
+#lcm .lr{display:grid;grid-template-columns:calc(var(--v)*3.4) calc(var(--v)*3.4) 1fr auto;gap:calc(var(--v)*1.2);align-items:center;padding:calc(var(--v)*.45) calc(var(--v)*1.4);animation:lcpop .6s cubic-bezier(.2,1.4,.4,1) backwards;animation-delay:calc(var(--i)*80ms)}
+#lcm .lr .lc-rk{font:900 calc(var(--v)*2) Montserrat;color:#3FA9D3}
+#lcm .lr img{height:calc(var(--v)*3.4);image-rendering:pixelated;border-radius:calc(var(--v)*.5)}
+#lcm .lr .lc-nm{font:800 calc(var(--v)*1.5) Montserrat;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#lcm .lr .sc{font:900 calc(var(--v)*1.9) Montserrat;font-variant-numeric:tabular-nums}
+#lcm .lr.lc-first{background:#1F1F21;color:#fff}
+#lcm .lr.lc-first .lc-rk{color:#A3DFF2}
+#lcm .empty{font:600 calc(var(--v)*1.5) Inter;color:#4F6570;padding:calc(var(--v)*2)}
+/* reach */
+#lcm .rc{display:grid;grid-template-columns:1fr 1.5fr;gap:3vw;height:100%;align-items:center}
+#lcm .rc .bigN{font-size:calc(var(--v)*8.6);white-space:nowrap;margin:calc(var(--v)*.6) 0}
+#lcm .rc .sub{font:600 calc(var(--v)*1.6) Inter;color:#4F6570;line-height:1.4}
+#lcm .cg{display:grid;grid-template-columns:repeat(6,1fr);gap:calc(var(--v)*1)}
+#lcm .cr{padding:calc(var(--v)*.7);text-align:center;display:grid;justify-items:center;gap:calc(var(--v)*.4)}
+#lcm .cr .lc-av{height:calc(var(--v)*5.6);width:calc(var(--v)*4.48);overflow:hidden;border-radius:calc(var(--v)*.7);display:grid;place-items:center;background:rgba(31,31,33,.07);font:900 calc(var(--v)*1.8) Montserrat;color:rgba(31,31,33,.3)}
+#lcm .cr .lc-av img{height:100%;width:100%;object-fit:contain;display:block;image-rendering:pixelated;border-radius:inherit}
+#lcm .cr .lc-nm{font:800 calc(var(--v)*.95) Montserrat;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#lcm .cr .fl{font:600 calc(var(--v)*.78) Inter;color:#4F6570}
+#lcm .cr.lc-out{opacity:.45}
+#lcm .cr.in{background:#fff}
+/* lane */
+#lcm .lane{position:absolute;left:0;right:0;bottom:0;height:19vh;z-index:3}
+#lcm .lane:before{content:"";position:absolute;left:-5%;right:-5%;bottom:-3vh;height:9vh;border-radius:50% 50% 0 0;background:linear-gradient(#fff,#EAF6FB);box-shadow:0 -1px 0 rgba(255,255,255,.9)}
+#lcm.nolane .lane{display:none}
+#lcm .lav{position:absolute;bottom:3.2vh;transform:translate3d(-50%,0,0);display:grid;justify-items:center;transition:left .8s cubic-bezier(.3,1.2,.5,1)}
+#lcm .lav img{height:11vh;image-rendering:pixelated;display:block}
+#lcm .lav .tagn{font-size:calc(var(--v)*.78);padding:.2em .7em}
+#lcm .lav .in{animation:lcbreath 2.4s ease-in-out infinite;animation-delay:var(--dl);transform-origin:50% 100%}
+@keyframes lcbreath{50%{transform:scale(1.03,.97)}}
+#lcm .bub{position:absolute;bottom:calc(100% + var(--v)*.6);left:50%;transform:translate3d(-50%,0,0);background:#fff;border-radius:calc(var(--v)*1);padding:.35em .8em;font:900 calc(var(--v)*1.4) Montserrat;white-space:nowrap;box-shadow:0 6px 18px rgba(31,31,33,.15);animation:lcbub 2.6s ease-out forwards}
+@keyframes lcbub{0%{opacity:0;transform:translate3d(-50%,10px,0) scale(.6)}12%{opacity:1;transform:translate3d(-50%,0,0) scale(1.08)}20%{transform:translate3d(-50%,0,0) scale(1)}85%{opacity:1}100%{opacity:0;transform:translate3d(-50%,-8px,0)}}
+#lcm .ball{position:absolute;width:calc(var(--v)*1.6);height:calc(var(--v)*1.6);border-radius:50%;background:#fff;box-shadow:0 0 0 2px rgba(31,31,33,.12),inset -3px -3px 0 rgba(160,200,220,.6);z-index:6}
+/* takeover */
+#lcm .to{position:absolute;inset:0;z-index:20;display:grid;place-items:center;background:rgba(220,241,249,.94);opacity:0;transition:opacity .4s;pointer-events:none}
+#lcm .to.on{opacity:1}
+#lcm .toc{display:grid;grid-template-columns:auto 1fr;gap:calc(var(--v)*3);align-items:center;padding:calc(var(--v)*3) calc(var(--v)*4);width:min(80vw,calc(var(--v)*86))}
+#lcm .toc img{height:calc(var(--v)*30);image-rendering:pixelated;border-radius:calc(var(--v)*1.4);box-shadow:0 calc(var(--v)*1) calc(var(--v)*3) rgba(31,31,33,.2)}
+#lcm .to.on .toc img{animation:lcdrop .9s cubic-bezier(.2,1.5,.4,1) backwards}
+@keyframes lcdrop{from{transform:translate3d(0,-60vh,0) rotate(-8deg)}}
+#lcm .toc .lc-who{font-size:calc(var(--v)*6.6);margin:calc(var(--v)*.6) 0}
+#lcm .toc .sg{height:calc(var(--v)*11);margin-top:calc(var(--v)*1)}
+#lcm .toc .sg svg{height:100%;width:100%}
+#lcm .toc .sg path{stroke-dasharray:var(--len);stroke-dashoffset:var(--len)}
+#lcm .to.on .toc .sg path{animation:lcink 2.2s ease-out forwards;animation-delay:calc(1s + var(--i)*0.25s)}
+@keyframes lcink{to{stroke-dashoffset:0}}
+#lcm .toast2{position:absolute;left:50%;top:13vh;transform:translate3d(-50%,-30vh,0);z-index:22;background:#1F1F21;color:#fff;border-radius:99px;padding:calc(var(--v)*.9) calc(var(--v)*2.2);font:800 calc(var(--v)*1.5) Montserrat;display:flex;align-items:center;gap:calc(var(--v)*1);transition:transform .5s cubic-bezier(.2,1.3,.4,1)}
+#lcm .toast2 img{height:calc(var(--v)*3);image-rendering:pixelated;border-radius:6px}
+#lcm .toast2.on{transform:translate3d(-50%,0,0)}
+#lcm .lc-vid{position:absolute;inset:0;z-index:30;background:#0E1A2A;display:none}
+#lcm .lc-vid video{width:100%;height:100%;object-fit:contain}
+#lcm.playing .lc-vid{display:block}
+#lcm .conf i{position:absolute;top:-3vh;width:calc(var(--v)*.9);height:calc(var(--v)*1.4);z-index:21;animation:lcconf 3.2s cubic-bezier(.3,.6,.6,1) forwards}
+@keyframes lcconf{to{transform:translate3d(var(--dx),110vh,0) rotate(var(--r))}}
+
+/* logo animation slide */
+#lcm .lc-anim{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:calc(var(--v)*2.2);text-align:center}
+#lcm .lc-anim .lclogo{width:min(70vw,calc(var(--v)*96));height:auto;overflow:visible}
+#lcm .lc-anim .lc-l{transform-box:fill-box;transform-origin:50% 100%;animation:lcLdrop .9s cubic-bezier(.2,1.6,.4,1) backwards}
+#lcm .lc-anim .lc-l3{animation-delay:.12s}#lcm .lc-anim .lc-l4{animation-delay:.24s}#lcm .lc-anim .lc-l5{animation-delay:.36s}
+@keyframes lcLdrop{0%{transform:translate3d(0,-120%,0) scale(1,1.2);opacity:0}60%{transform:translate3d(0,4%,0) scale(1.12,.82);opacity:1}100%{transform:none}}
+#lcm .lc-anim .lc-c1{clip-path:inset(0 100% 0 0);animation:lcWipe 1.5s cubic-bezier(.6,0,.3,1) 1s forwards}
+#lcm .lc-anim .lc-c0{clip-path:inset(0 100% 0 0);animation:lcWipe 1s ease-out 2.2s forwards}
+@keyframes lcWipe{to{clip-path:inset(0 0 0 0)}}
+#lcm .lc-anim .xm{display:flex;gap:calc(var(--v)*.6);justify-content:center;font:900 calc(var(--v)*6.4)/1 Montserrat;letter-spacing:-.02em}
+#lcm .lc-anim .xm span{display:inline-block;animation:lcPopL .6s cubic-bezier(.2,1.6,.4,1) backwards;animation-delay:calc(2.6s + var(--i)*60ms)}
+#lcm .lc-anim .xm span.sp{width:calc(var(--v)*2)}
+@keyframes lcPopL{from{opacity:0;transform:translate3d(0,4vh,0) scale(.4) rotate(-12deg)}}
+#lcm .lc-anim .tagl{font:800 calc(var(--v)*1.6) Montserrat;letter-spacing:.24em;text-transform:uppercase;color:#3FA9D3;animation:lcFadeUp .8s ease-out 3.6s backwards}
+#lcm .lc-anim .dt{display:inline-flex;gap:calc(var(--v)*1.2);align-items:center;background:#1F1F21;color:#fff;border-radius:99px;padding:calc(var(--v)*.8) calc(var(--v)*2.2);font:800 calc(var(--v)*1.3) Montserrat;letter-spacing:.14em;text-transform:uppercase;animation:lcFadeUp .8s ease-out 4.1s backwards}
+@keyframes lcFadeUp{from{opacity:0;transform:translate3d(0,2vh,0)}}
+#lcm .lc-anim .ring{position:absolute;left:50%;top:44%;width:calc(var(--v)*20);height:calc(var(--v)*20);margin:calc(var(--v)*-10) 0 0 calc(var(--v)*-10);border-radius:50%;border:calc(var(--v)*.5) solid #fff;opacity:0;animation:lcRing 1.6s ease-out .75s}
+@keyframes lcRing{0%{opacity:.9;transform:scale(.2)}100%{opacity:0;transform:scale(5)}}
+#lcm .lc-anim .burst i{position:absolute;left:50%;top:44%;width:calc(var(--v)*1);height:calc(var(--v)*1);border-radius:50%;background:#fff;box-shadow:0 0 calc(var(--v)*1) #fff;opacity:0;animation:lcBurst 1.8s cubic-bezier(.1,.8,.3,1) .8s}
+@keyframes lcBurst{0%{opacity:1;transform:translate3d(0,0,0) scale(.5)}100%{opacity:0;transform:translate3d(var(--bx),var(--by),0) scale(1.3)}}
+#lcm .lc-anim .sant{position:absolute;top:calc(var(--v)*-1);left:-20vw;font-size:calc(var(--v)*4.4);animation:lcSleigh 7s linear 1.4s both}
+@keyframes lcSleigh{from{transform:translate3d(0,22vh,0) rotate(-4deg)}to{transform:translate3d(145vw,4vh,0) rotate(-4deg)}}
+#lcm.logo .hdr .lclogo{opacity:0}
+#lcm .hint{position:absolute;right:4vw;bottom:1.2vh;z-index:6;font:600 calc(var(--v)*.75) Inter;color:rgba(31,31,33,.45)}
+</style>
+<div id="lcm" aria-hidden="true">
+  <div class="tree" style="right:6vw;top:22vh;transform:scale(1.1)"></div><div class="tree" style="right:13vw;top:36vh;transform:scale(1.5)"></div><div class="tree" style="right:1vw;top:44vh;transform:scale(1.3)"></div>
+  <div class="flakes" id="lcFlakes"></div>
+  <div class="hdr"><span id="lcLogo"></span><span class="pill">X-Mas Meet-up · 10.12.</span><span class="sp"></span><div class="dots" id="lcDots"></div><div class="cnt"><span id="lcCount">0</span><small>eingecheckt</small></div><div class="clk" id="lcClock">--:--</div></div>
+  <section class="sl" data-k="logo"><div class="lc-anim" id="lcAnim"></div></section>
+  <section class="sl" data-k="checkin"><div class="ci">
+    <div><div class="lc-lbl">Warm Drinks · Good Food · Great People</div><h1 class="lc-disp">Scan. Check-in.<br><span>Ab auf die Wall.</span></h1>
+      <div class="steps"><div class="lc-st"><b>1</b>Name wählen</div><div class="lc-st"><b>2</b>Pixel-Avatar bauen</div><div class="lc-st"><b>3</b>Im Gästebuch unterschreiben</div></div>
+      <div class="recent" id="lcRecent"></div></div>
+    <div class="glass qrc"><div class="lc-lbl">Mit der Handykamera scannen</div><div class="qr" id="lcQr"></div><div class="u" id="lcUrl"></div></div>
+  </div></section>
+  <section class="sl" data-k="guestbook"><div class="gbh"><div><div class="lc-lbl">LunyConnect X-Mas</div><h2 class="lc-disp">Das Gästebuch</h2></div><div class="lc-lbl" id="lcGbSub"></div></div><div class="lc-gb" id="lcGb"></div></section>
+  <section class="sl" data-k="parade"><div class="lc-pr"><div class="hill h2"></div><div class="hill"></div><div id="lcParade"></div></div><div class="prtitle"><div class="lc-lbl">Live aus dem Office</div><h2 class="lc-disp">Winter-Parade</h2></div></section>
+  <section class="sl" data-k="leader"><div class="lbh"><div><div class="lc-lbl">Minigame · 30 Sekunden</div><h2 class="lc-disp">Geschenke-Jagd</h2></div><div class="lc-lbl" id="lcLbSub"></div></div>
+    <div class="lb"><div class="lc-rows" id="lcRows"></div><div class="glass qrc"><div class="lc-lbl">Spiel mit auf deinem Handy</div><div class="qr" id="lcQr2"></div><div class="u">Check-in, dann „Spielen“</div></div></div></section>
+  <section class="sl" data-k="reach"><div class="rc">
+    <div><div class="lc-lbl">Reichweite im Raum</div><div class="lc-disp bigN" id="lcReach">0</div><div class="sub" id="lcReachSub"></div></div>
+    <div class="cg" id="lcCg"></div></div></section>
+  <div class="lane" id="lcLane"></div>
+  <div class="to" id="lcTo"><div class="glass toc"><img id="lcToImg" alt=""><div><div class="lc-lbl">Neu im Raum ✨</div><div class="lc-disp lc-who" id="lcToWho"></div><div class="lc-lbl" id="lcToSub"></div><div class="sg" id="lcToSig"></div></div></div></div>
+  <div class="toast2" id="lcToast"></div>
+  <div class="conf" id="lcConf"></div>
+  <div class="lc-vid" id="lcVid"></div>
+  <div class="hint">Links/Rechts: Screens · OK: Pause · Back: zurück zur Luny Wall</div>
+</div>
+<script>/* LunyConnect pixel avatar: 16 x 20 grid, shared by the phone page and the TV. */
+var PAV=(function(){
+var W=16,H=20;
+var SKIN=[["#FFE0C7","#F2C3A0"],["#F6CFA6","#E3B083"],["#E2AD7E","#C98F5E"],["#C68A5B","#A86F43"],["#94603B","#7A4C2C"],["#6A4329","#54331E"],["#B9E3F5","#93CDE6"]];
+var HAIRC=["#1E1B1A","#4B2E1E","#8A5A33","#E8C46A","#C65A2E","#EDEDED","#F28AB8","#4FA3E8","#9BE15D"];
+var TOPC=["#D2312F","#1F7A4D","#2B5DAA","#F3F1EC","#232326","#F2A93B","#8E4FD0","#A3DFF2","#E85C9A","#6B4A2E"];
+var BGC=["#CFEFFB","#A3DFF2","#FFE7EF","#E3F7DC","#FFF1C9","#E8E1FF","#1F2A44"];
+var N={
+ s:["Hell","Pfirsich","Gold","Karamell","Braun","Dunkel","Eiskristall"],
+ h:["Glatze","Kurz","Stachelig","Lang","Dutt","Afro","Iro","Seitenscheitel","Zopf","Locken"],
+ hc:["Schwarz","Braun","Hellbraun","Blond","Rot","Weiß","Pink","Blau","Lime"],
+ e:["Punkte","Happy","Zwinkern","Sterne","Müde","Herzen"],
+ m:["Lächeln","Grinsen","Staunen","Zunge","Schmunzeln","Lachen"],
+ b:["Kein Bart","Stoppeln","Vollbart","Schnurrbart"],
+ t:["Hoodie","Ugly Sweater","Anzug","Trikot","Daunenjacke","Rentier-Pulli"],
+ tc:["Rot","Tannengrün","Blau","Creme","Schwarz","Orange","Lila","Eisblau","Pink","Braun"],
+ hat:["Keine","Weihnachtsmütze","Elfenmütze","Beanie","Rentiergeweih","Krone","Headset","Cap","Schneeflocken-Band","Lebkuchen-Kopf"],
+ a:["Nichts","Brille","Sonnenbrille","Schal","Zuckerstange","Controller","Mikro","Glühwein","Geschenk"],
+ bg:["Frost","Eisblau","Rosa","Mint","Vanille","Lavendel","Nacht"]
+};
+function rnd(){var o={};for(var k in N){o[k]=Math.floor(Math.random()*N[k].length);}
+ if(Math.random()<.5)o.b=0; if(Math.random()<.35)o.a=0; return o;}
+function shade(hex,f){var n=parseInt(hex.slice(1),16),r=n>>16,g=(n>>8)&255,b=n&255;
+ r=Math.max(0,Math.min(255,Math.round(r*f)));g=Math.max(0,Math.min(255,Math.round(g*f)));b=Math.max(0,Math.min(255,Math.round(b*f)));
+ return "#"+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1);}
+function draw(ctx,a,px,ox,oy,opt){
+ a=a||{};px=px||8;ox=ox||0;oy=oy||0;opt=opt||{};
+ function r(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(ox+x*px,oy+y*px,w*px,h*px);}
+ var sk=SKIN[a.s|0]||SKIN[0], hc=HAIRC[a.hc|0]||HAIRC[0], tc=TOPC[a.tc|0]||TOPC[0], dk="#1C1C20", hs=a.h|0, hat=a.hat|0;
+ if(!opt.noBg){r(0,0,W,H,BGC[a.bg|0]||BGC[0]); r(0,17,W,3,shade(BGC[a.bg|0]||BGC[0],.93));}
+ /* long hair behind */
+ if(hs===3){r(3,5,10,10,hc);} if(hs===8){r(12,7,2,6,hc);r(13,12,1,2,shade(hc,.8));}
+ if(hs===5){r(2,3,12,7,hc);r(2,10,2,3,hc);r(12,10,2,3,hc);}
+ /* body */
+ var t=a.t|0, tcd=shade(tc,.78);
+ r(2,15,12,5,tc); r(3,14,10,1,tc); r(1,16,1,4,tc); r(14,16,1,4,tc);
+ r(1,19,1,1,sk[0]); r(14,19,1,1,sk[0]);
+ if(t===0){r(6,15,1,2,"#fff");r(9,15,1,2,"#fff");r(5,18,6,2,tcd);r(4,14,1,1,tcd);r(11,14,1,1,tcd);}
+ if(t===1){r(2,16,12,1,"#fff");for(var i=2;i<14;i+=2)r(i,17,1,1,"#fff");r(7,18,2,1,"#2FA35A");r(6,19,4,1,"#2FA35A");r(7,17,2,1,"#F4D35E");}
+ if(t===2){r(2,15,12,5,"#26272B");r(6,14,4,6,"#F4F4F2");r(7,15,2,1,tc);r(7,16,2,3,tcd);r(5,15,1,3,"#3A3B40");r(10,15,1,3,"#3A3B40");}
+ if(t===3){r(7,16,2,3,"#fff");r(6,16,1,1,"#fff");r(1,17,1,1,"#fff");r(14,17,1,1,"#fff");r(3,14,10,1,tcd);}
+ if(t===4){r(2,16,12,1,tcd);r(2,18,12,1,tcd);r(5,14,6,1,shade(tc,1.15));r(8,15,1,5,"#D9D9D9");}
+ if(t===5){r(2,15,12,5,"#7A5233");r(2,17,12,1,"#fff");r(6,15,4,2,"#fff");r(7,16,1,1,dk);r(8,16,1,1,dk);r(7,17,2,1,"#E23A3A");r(5,14,1,1,"#C8A27A");r(10,14,1,1,"#C8A27A");}
+ /* neck + head */
+ r(6,13,4,1,sk[1]); r(4,5,8,8,sk[0]); r(3,8,1,2,sk[0]); r(12,8,1,2,sk[0]); r(4,12,8,1,sk[1]);
+ if(hat===9){r(3,3,10,10,"#B9773A");r(4,4,8,8,"#C98546");r(3,3,10,1,"#FFF");r(3,3,1,10,"#FFF");r(12,3,1,10,"#FFF");}
+ /* eyes */
+ var e=a.e|0;
+ if(e===0){r(5,8,2,2,dk);r(9,8,2,2,dk);r(5,8,1,1,"#fff");r(9,8,1,1,"#fff");}
+ if(e===1){r(5,8,1,1,dk);r(6,7,1,1,dk);r(9,8,1,1,dk);r(10,7,1,1,dk);r(6,8,0,0,dk);}
+ if(e===2){r(5,8,2,2,dk);r(5,8,1,1,"#fff");r(9,9,2,1,dk);}
+ if(e===3){r(5,8,2,2,"#F2C230");r(9,8,2,2,"#F2C230");r(5,7,1,1,"#F2C230");r(10,7,1,1,"#F2C230");}
+ if(e===4){r(5,9,2,1,dk);r(9,9,2,1,dk);r(5,8,2,1,sk[1]);r(9,8,2,1,sk[1]);}
+ if(e===5){r(5,8,2,1,"#E23A5A");r(9,8,2,1,"#E23A5A");r(5,9,1,1,"#E23A5A");r(10,9,1,1,"#E23A5A");r(6,9,1,1,"#E23A5A");r(9,9,1,1,"#E23A5A");}
+ /* blush */
+ r(4,10,1,1,"rgba(232,92,120,.45)"); r(11,10,1,1,"rgba(232,92,120,.45)");
+ /* beard */
+ var bd=a.b|0;
+ if(bd===1){r(4,10,8,3,"rgba(30,20,15,.22)");}
+ if(bd===2){r(4,10,8,3,hc);r(5,13,6,1,hc);r(4,9,1,1,hc);r(11,9,1,1,hc);}
+ /* mouth */
+ var m=a.m|0;
+ if(m===0){r(6,11,4,1,dk);r(5,10,1,1,dk);r(10,10,1,1,dk);}
+ if(m===1){r(6,10,4,2,"#fff");r(5,10,1,1,dk);r(10,10,1,1,dk);r(6,12,4,0,dk);}
+ if(m===2){r(7,10,2,2,dk);}
+ if(m===3){r(6,10,4,1,dk);r(7,11,2,1,"#EF6F8E");}
+ if(m===4){r(7,11,3,1,dk);r(10,10,1,1,dk);}
+ if(m===5){r(6,10,4,2,dk);r(7,11,2,1,"#EF6F8E");}
+ if(bd===3){r(5,10,6,1,hc);r(5,11,1,1,hc);r(10,11,1,1,hc);}
+ /* hair front */
+ if(hat!==9){
+ if(hs===1||hs===2||hs===4||hs===8){r(4,4,8,2,hc);r(4,6,1,2,hc);r(11,6,1,1,hc);}
+ if(hs===2){r(4,3,1,1,hc);r(6,2,1,2,hc);r(8,3,1,1,hc);r(10,2,1,2,hc);}
+ if(hs===3){r(4,4,8,2,hc);r(4,6,2,1,hc);r(10,6,2,1,hc);}
+ if(hs===4){r(6,1,4,3,hc);r(7,1,2,1,shade(hc,1.2));}
+ if(hs===5){r(2,2,12,4,hc);r(3,1,10,1,hc);r(4,2,1,1,shade(hc,1.25));r(9,3,1,1,shade(hc,1.25));}
+ if(hs===6){r(7,1,2,5,hc);r(4,5,1,2,shade(hc,.7));r(11,5,1,2,shade(hc,.7));}
+ if(hs===7){r(4,4,8,2,hc);r(4,6,4,1,hc);r(4,6,1,3,hc);r(8,5,1,1,shade(hc,1.25));}
+ if(hs===9){r(3,3,10,3,hc);r(3,6,1,3,hc);r(12,6,1,3,hc);r(4,3,1,1,shade(hc,1.25));r(7,3,1,1,shade(hc,1.25));r(10,3,1,1,shade(hc,1.25));}
+ }
+ /* hats */
+ if(hat===1){r(4,2,8,3,"#D2312F");r(6,1,5,1,"#D2312F");r(9,0,4,1,"#D2312F");r(12,1,2,1,"#D2312F");r(13,1,2,2,"#fff");r(3,4,10,2,"#fff");r(5,2,1,1,"#E5534F");}
+ if(hat===2){r(5,2,6,3,"#1F7A4D");r(7,0,3,2,"#1F7A4D");r(10,0,2,1,"#1F7A4D");r(12,0,1,1,"#F4D35E");r(4,4,8,2,"#D2312F");r(4,5,1,1,"#F4D35E");}
+ if(hat===3){var bc=TOPC[(a.tc+3)%TOPC.length];r(4,2,8,3,bc);r(3,4,10,2,shade(bc,.8));r(7,1,2,1,"#fff");r(5,3,1,1,shade(bc,1.15));r(9,3,1,1,shade(bc,1.15));}
+ if(hat===4){var an="#8A5A33";r(4,1,1,4,an);r(3,1,1,1,an);r(5,2,1,1,an);r(11,1,1,4,an);r(12,1,1,1,an);r(10,2,1,1,an);r(7,9,2,2,"#E2262B");r(7,9,1,1,"#FF8A8A");}
+ if(hat===5){r(4,3,8,2,"#F2C230");r(4,2,1,1,"#F2C230");r(7,1,2,2,"#F2C230");r(11,2,1,1,"#F2C230");r(7,3,2,1,"#D2312F");r(5,3,1,1,"#4FA3E8");r(10,3,1,1,"#4FA3E8");}
+ if(hat===6){r(4,3,8,1,"#26272B");r(3,4,1,4,"#26272B");r(12,4,1,4,"#26272B");r(2,8,2,3,"#3A3B40");r(12,8,2,3,"#3A3B40");r(3,11,4,1,"#3A3B40");r(6,11,1,1,"#9BE15D");}
+ if(hat===7){r(4,2,8,3,tc);r(4,5,8,1,tcd);r(2,4,2,1,tcd);r(7,3,2,1,"#fff");}
+ if(hat===8){r(4,5,8,1,"#fff");r(7,3,1,3,"#fff");r(6,4,3,1,"#fff");r(7,4,1,1,"#A3DFF2");}
+ if(hat===9){r(6,7,1,1,dk);r(9,7,1,1,dk);r(6,10,4,1,"#fff");r(5,9,1,1,"#fff");r(10,9,1,1,"#fff");r(7,13,2,1,"#E2262B");}
+ /* accessories */
+ var ac=a.a|0;
+ if(ac===1){r(4,7,3,1,dk);r(9,7,3,1,dk);r(4,7,1,3,dk);r(6,7,1,3,dk);r(9,7,1,3,dk);r(11,7,1,3,dk);r(4,10,3,0,dk);r(7,8,2,1,dk);r(3,8,1,1,dk);r(12,8,1,1,dk);}
+ if(ac===2){r(4,8,8,2,dk);r(3,8,1,1,dk);r(12,8,1,1,dk);r(5,8,1,1,"#6E7FB0");r(9,8,1,1,"#6E7FB0");}
+ if(ac===3){r(3,13,10,2,"#D2312F");r(3,14,10,1,"#fff");r(9,15,2,3,"#D2312F");r(9,16,2,1,"#fff");}
+ if(ac===4){for(var j=0;j<7;j++)r(15,13+j,1,1,j%2?"#fff":"#D2312F");r(14,12,1,1,"#D2312F");r(13,13,1,1,"#fff");}
+ if(ac===5){r(4,17,8,3,"#2B2C31");r(5,18,1,1,"#9BE15D");r(10,17,1,1,"#E23A5A");r(11,18,1,1,"#4FA3E8");r(3,18,1,2,"#2B2C31");r(12,18,1,2,"#2B2C31");}
+ if(ac===6){r(13,12,2,2,"#9A9CA3");r(13,12,1,1,"#C9CBD1");r(13,14,1,4,"#26272B");}
+ if(ac===7){r(12,16,3,3,"#B23A3A");r(12,16,3,1,"#E8C38F");r(15,17,1,1,"#B23A3A");r(12,14,1,1,"rgba(255,255,255,.8)");r(13,13,1,1,"rgba(255,255,255,.6)");}
+ if(ac===8){r(5,16,6,4,"#2FA35A");r(7,16,2,4,"#F4D35E");r(5,17,6,1,"#F4D35E");r(6,15,1,1,"#F4D35E");r(9,15,1,1,"#F4D35E");}
+}
+function canvas(a,size,opt){var c=document.createElement("canvas");var px=Math.max(1,Math.round((size||160)/H));c.width=W*px;c.height=H*px;var x=c.getContext("2d");x.imageSmoothingEnabled=false;draw(x,a,px,0,0,opt);return c;}
+function url(a,size,opt){return canvas(a,size,opt).toDataURL("image/png");}
+return {W:W,H:H,N:N,draw:draw,canvas:canvas,url:url,rnd:rnd,SKIN:SKIN,HAIRC:HAIRC,TOPC:TOPC,BGC:BGC};
+})();
+</script>
+<script>/* LunyConnect X-Mas 10.12.2026: confirmed creators (guest list PDF, as of 07.12.2026). f = total followers. */
+var LC_GUESTS=[
+ {k:"idzock",n:"IDzock",tag:"Gaming, GTA, Reactions",f:2070000},
+ {k:"tomwerner",n:"Tom Werner",tag:"Entertainment, Sport",f:1560000},
+ {k:"ukri",n:"Ukri",tag:"Minecraft, Roblox",f:1430000},
+ {k:"mehlix",n:"Mehlix",tag:"Entertainment",f:1200000},
+ {k:"chinagadgets",n:"China-Gadgets",tag:"Tech, Gadgets (Laura & Tim)",f:646700},
+ {k:"nuno",n:"Nuno",tag:"Brawl Stars",f:496700},
+ {k:"semlaki",n:"Semlaki",tag:"Minecraft",f:480500},
+ {k:"kjutso",n:"Kjutso",tag:"Gaming",f:440600},
+ {k:"musaabi47",n:"Musaabi47",tag:"Brawl Stars",f:421400},
+ {k:"timit",n:"Timit Gaming",tag:"Gaming",f:362000},
+ {k:"cutterali",n:"CutterAli",tag:"Brawl Stars, Gaming",f:359000},
+ {k:"motastisch",n:"MoTastisch",tag:"Gaming",f:197500},
+ {k:"feinekatze",n:"FeineKatze",tag:"Gaming",f:149000},
+ {k:"lena",n:"Lena (Kinderfragen)",tag:"Wissen, Comedy",f:138000},
+ {k:"melli",n:"Melli aus dem Garten",tag:"Garten, Selbstversorgung",f:135200},
+ {k:"shizoja",n:"SHIZOja",tag:"Entertainment, Gaming",f:49000},
+ {k:"rikku",n:"Rikku",tag:"Gaming, Variety",f:31000},
+ {k:"mayogolem",n:"Mayogolem",tag:"Gaming",f:14300}
+];
+</script>
+<script>/* official LunyConnect logo (Drive SVG), paths 0-1 = Connect, 2-5 = Luny */
+var LC_LOGO_D=["M1706.1,1060.69c-29.62,26.28-63.54,47.21-100.79,60.78-38.75,14.12-79.71,20.25-120.75,22.57-98.54,5.55-196.77-10.12-295.31-6.98-27.48.88-54.96,3.19-82.07,7.83-21.34,3.65-41.53,8.82-61.17,18.14-1.44.68-3.52,4.47-4.22,5.52-2.12,3.2-4.08,6.55-5.91,9.93-1.39,2.57-3.08,5.3-3.89,8.11-.19.67-1.13,2.54.24,1.89,17.72-8.41,35.9-13.27,55.11-16.76,24.15-4.39,48.62-6.88,73.13-8.12,48.96-2.47,97.98.15,146.87,2.98,49.07,2.83,98.24,5.87,147.42,4.12,42.4-1.51,84.93-6.49,125.4-19.73,41.58-13.61,79.48-35.81,112.18-64.82,4.41-3.91,7.37-10.34,10.13-15.46,1.39-2.57,3.08-5.3,3.89-8.11.09-.32,1.05-3.04-.24-1.89Z", "M1856.63,870.84c-.38-1.54-.89-3.19-1.51-4.95-.63-1.75-1.26-3.5-1.88-5.25-1.93-3.43-3.66-6.09-5.21-7.98-2.53-2.69-6.71-4.77-12.51-6.23-5.32-1.05-12.77-2.01-22.38-2.88.78-1.21,1.77-2.72,2.95-4.54,1.18-1.82,2.55-3.93,4.13-6.36,1.68-1.3,2.03-3.48,1.05-6.56-.94-2.63-3.5-5.54-7.67-8.75-4.39-3.19-8.42-4.94-12.08-5.26-4.38-.7-7.58.19-9.59,2.65-6.6,8.81-13.08,18.86-19.44,30.14-1.1.34-2.1.55-3,.64-.9.09-1.68.17-2.36.23-3.1.76-6.42,1.55-9.96,2.35-3.55.81-7.31,1.63-11.31,2.48-8.17,2.17-15.6,4.95-22.28,8.33-1.05.78-2,1.56-2.83,2.32-.83.76-1.41,1.73-1.75,2.89-1.15,2.15-1.14,4.42,0,6.8.27.43.56,1.08.87,1.95.32.88.75,1.85,1.31,2.93.56,1.08,1.23,2.09,2,3.03.77.94,1.44,1.95,2,3.03,1.3,1.69,2.79,3.01,4.47,3.97,1.21.79,2.38,0,3.5-2.39.4-.49,1.12-1.18,2.17-2.08,1.04-.89,2.44-1.65,4.19-2.29,1.73-.85,3.46-1.59,5.22-2.22,1.75-.62,3.61-1.26,5.59-1.91,1.97-.65,3.79-1.17,5.45-1.56,1.66-.39,3.05-.64,4.17-.75-.34,1.17-.79,2.29-1.37,3.36-.57,1.08-1.03,2.2-1.36,3.36-5.8,14.63-11.07,29.42-15.82,44.39-4.75,14.97-8.84,30.22-12.28,45.74-.54,2.44-1.04,4.82-1.52,7.17-1.33,2.13-2.8,4.48-4.43,7.08-13.34,22.37-25.39,39.21-36.17,50.5-10.78,11.29-21.76,19.02-32.94,23.18-4.72,1.69-8.3,2.5-10.74,2.44-2.45-.06-4.65-.75-6.61-2.09-2.6-1.57-4.42-3.75-5.46-6.55-1.04-2.79-1.55-7.09-1.51-12.89-.18-7.91,1.2-17.05,4.14-27.41,2.93-10.36,7.35-21.17,13.25-32.43,4.63-8.7,9.91-16.92,15.85-24.68,5.94-7.75,11.06-13.07,15.35-15.94,2.87-1.81,4.73-2.3,5.58-1.47.84.83,1.51,3.67,1.99,8.5.9,9.06-1.12,17.96-6.05,26.68-1.88,2.63-2.75,4.55-2.63,5.75.12,1.21.96,2.04,2.54,2.49,2.54.97,4.47,1.24,5.8.8,1.33-.43,3.09-1.83,5.31-4.19,1.63-1.99,3.21-4.51,4.74-7.56,1.53-3.05,2.81-6.3,3.84-9.76,1.03-3.46,1.61-6.8,1.75-10.01.14-3.22-.05-5.87-.56-7.95-1.33-4.14-4.32-8.11-8.96-11.92-4.65-3.81-9.77-6.2-15.36-7.17-7.79-1.66-16.22-.45-25.26,3.65-9.05,4.1-17.57,10.52-25.55,19.24-5.92,6.54-11.06,13.15-15.44,19.81-.01,0-.02.01-.04.04-.08.14-.18.29-.26.43-.96,1.47-1.88,2.94-2.76,4.41-7.9,12.33-23.67,35.46-29.66,45.27-6.92,11.32-14.07,21.56-21.46,30.72-7.39,9.16-14.62,16.69-21.68,22.57-7.07,5.89-12.69,8.65-16.88,8.29-2.88-.23-4.64-2.32-5.29-6.28-.65-3.95-.85-8.53-.59-13.75.26-5.21.91-10.4,1.96-15.56,1.04-5.16,2.08-9.09,3.11-11.78,4.83,1.6,9.19,2.46,13.09,2.59,3.9.14,8.35-.7,13.37-2.49,6.96-3.02,12.99-8.22,18.09-15.6,5.1-7.37,9.25-15.18,12.46-23.41,3.2-8.22,5.54-16.04,7.01-23.45,1.47-7.4,2.06-12.52,1.78-15.35-.07-5.95-3.38-10.56-9.93-13.8-4.62-2.13-8.77-4.12-12.45-5.96-3.68-1.83-7.26-3.17-10.7-3.99-3.46-.82-6.71-1.02-9.78-.59-3.07.44-6.31,1.73-9.73,3.88-5.58,3.93-11.34,9.82-17.31,17.67-5.97,7.86-11.49,16.83-16.58,26.93-1.75,3.47-3.4,7.04-4.99,10.64-.09.14-.17.3-.24.46-.05.18-.14.39-.22.6-.15.34-.3.68-.44,1.02-2.32,4.89-9.22,15.32-13.81,24.83-5.19,10.74-11.14,22.23-17.86,34.49-4.87,9.34-8.74,16.43-11.62,21.29-2.88,4.86-5.82,8.97-8.84,12.32-2.18,2.66-4.1,4.83-5.76,6.52-1.66,1.7-2.65,2.55-2.95,2.58-3.93.39-2.6-12.4,3.97-38.38,1.06-4.68,2.02-8.82,2.89-12.41.86-3.59,1.81-7.12,2.84-10.58,1.03-3.46,2.11-7.07,3.27-10.85,1.15-3.77,2.54-8.18,4.18-13.23,4.69-14.19,7.56-24.47,8.61-30.83,1.04-6.35.23-10.78-2.46-13.26-.67-.54-1.97-1.41-3.92-2.59-1.95-1.18-4.19-2.25-6.72-3.22-4.77-1.97-8.6-2.81-11.46-2.52-2.87.29-5.44,1.31-7.7,3.05-1.4,1.36-4.07,4.37-8.03,9.03-3.96,4.67-8.23,10.05-12.81,16.14-4.59,6.1-9.09,12.19-13.52,18.27-4.43,6.09-7.96,11.24-10.59,15.47-1.57,2.6-3.1,4.88-4.58,6.86-1.48,1.98-2.76,3.78-3.81,5.41-1.06,1.63-2.12,3.26-3.17,4.89.09-2.14.47-4.47,1.14-6.98.39-2.17.92-4.59,1.57-7.25.65-2.65,1.42-5.7,2.29-9.15,1.48-6.55,2.54-11.99,3.18-16.33.64-4.33,1.06-7.81,1.25-10.42.2-2.61.15-4.59-.13-5.94-.29-1.34-.78-2.44-1.47-3.29-2.05-2.23-5.38-4.19-9.96-5.88-4.59-1.67-8.4-2.37-11.42-2.07-3.33.33-6,1.82-8.02,4.46-2.03,2.65-4.74,8.41-8.12,17.28-1.97,4.77-3.84,10.53-5.61,17.26-1.77,6.74-3.5,13.85-5.2,21.34-.38,1.66-.72,3.32-1.08,4.99-5.02,10.3-10.71,21.29-17.11,32.97-4.87,9.34-8.74,16.43-11.62,21.29-2.88,4.86-5.82,8.97-8.84,12.32-2.18,2.66-4.1,4.83-5.76,6.52-1.66,1.7-2.65,2.55-2.95,2.58-3.93.39-2.6-12.4,3.97-38.38,1.06-4.68,2.02-8.82,2.89-12.41.86-3.59,1.81-7.12,2.84-10.58,1.03-3.46,2.11-7.07,3.27-10.85,1.15-3.77,2.54-8.18,4.18-13.23,4.69-14.19,7.56-24.47,8.61-30.83,1.04-6.35.22-10.78-2.46-13.26-.67-.54-1.97-1.41-3.92-2.59-1.95-1.18-4.19-2.25-6.73-3.22-4.77-1.97-8.59-2.81-11.46-2.52-2.87.29-5.44,1.31-7.7,3.05-1.4,1.36-4.07,4.37-8.03,9.03-3.96,4.67-8.23,10.05-12.81,16.14-4.58,6.1-9.09,12.19-13.52,18.27-4.43,6.09-7.96,11.24-10.59,15.47-1.57,2.6-3.1,4.88-4.58,6.86-1.48,1.98-2.76,3.78-3.81,5.41-1.06,1.64-2.12,3.26-3.18,4.89.09-2.14.47-4.47,1.14-6.98.39-2.17.92-4.59,1.57-7.25.65-2.65,1.42-5.7,2.3-9.15,1.48-6.55,2.54-11.99,3.18-16.33.64-4.33,1.06-7.81,1.25-10.42.2-2.61.15-4.59-.13-5.94-.29-1.34-.78-2.44-1.47-3.29-2.05-2.23-5.38-4.19-9.96-5.88-4.59-1.67-8.4-2.37-11.42-2.07-3.33.33-6,1.82-8.02,4.46-2.03,2.65-4.73,8.41-8.12,17.28-1.97,4.77-3.84,10.53-5.61,17.26-.46,1.73-.91,3.5-1.36,5.28-1.07.73-2.19,1.48-3.38,2.28-3.72,2.51-7.29,4.92-10.72,7.24-3.43,2.33-7.74,4.97-12.94,7.92-.09-.91-.05-1.98.14-3.22-.09-.91-.13-2.05-.11-3.42.01-1.37.1-2.83.25-4.37.64-8.91-.09-16.24-2.18-21.98-2.1-5.74-5.98-11.08-11.66-16-5.04-4.68-10.97-7.53-17.78-8.53-6.81-1-13.24-1.2-19.28-.6-6.92.99-12.6,2.93-17.04,5.81-4.45,2.89-8.53,7.1-12.24,12.66-4.24,6.53-8.02,13.69-11.37,21.49-3.34,7.81-6.14,15.71-8.4,23.71-2.25,8-3.92,15.88-4.98,23.6-1.06,7.73-1.29,14.62-.69,20.66.69,6.92,2.35,12.98,4.96,18.2-9.79,11.08-19.94,21.36-30.46,30.87-18.72,16.92-35.38,28.13-49.98,33.64-8.84,3.38-15.6,4.76-20.29,4.13-4.69-.64-9.64-3.4-14.84-8.28-5.65-6.44-9.77-16.81-12.35-31.11-2.59-14.3-2.94-28.87-1.07-43.71,2.26-14.45,5.97-29.73,11.11-45.84,5.13-16.1,11.62-32.24,19.48-48.44,7.85-16.18,16.78-32.31,26.78-48.37,10-16.06,20.79-31.27,32.4-45.63,3.38-3.99,7.4-8.69,12.1-14.08,4.69-5.4,9.58-10.7,14.67-15.92,5.09-5.21,9.99-10.03,14.71-14.46,4.72-4.42,8.79-8.05,12.2-10.88,6.44-5.25,13.2-9.74,20.28-13.47,7.07-3.72,13.59-6.64,19.56-8.78,5.96-2.13,11.27-3.17,15.94-3.12,4.67.05,7.63,1.42,8.88,4.1,1.26,3.08,1.75,6.46,1.48,10.16-.28,3.71-1.47,8.89-3.6,15.57-8.09,27.47-24.37,47.81-48.84,61.02-4.58,2.87-7.63,4.9-9.14,6.12-1.52,1.21-2.26,2.21-2.24,2.99.91,4.25,4.11,7.26,9.62,9.03,5.5,1.78,10.94,1.99,16.35.65,4.25-.91,9.04-3.1,14.38-6.57,5.33-3.47,10.27-7.41,14.8-11.84,3.76-4,7.5-8.88,11.21-14.64,3.7-5.75,6.92-11.78,9.64-18.09,2.72-6.3,4.86-12.49,6.42-18.57,1.56-6.07,2.27-11.44,2.12-16.11-.26-8.16-2.92-15.56-7.99-22.21-5.07-6.64-11.75-11.97-20.04-16-6.71-2.9-12.79-4.85-18.26-5.84-5.48-1-12.48-1.16-21.01-.51-5.82.57-11.33,1.43-16.54,2.56-5.21,1.14-10.51,2.95-15.87,5.45-5.37,2.5-11.2,5.7-17.49,9.59-6.29,3.9-13.44,8.69-21.42,14.38-16.35,11.79-33.09,26.9-50.2,45.31-10.47,11.27-20.09,22.74-28.88,34.39h2.39c6.7.04,12.91,3.4,16.61,8.99s4.35,12.62,1.75,18.8l-80.88,192.26c2.07,5.17,4.51,10.25,7.34,15.25,4.52,8.02,9.39,14.29,14.59,18.79,4.82,4.9,10.98,9.18,18.48,12.84,7.5,3.65,14.77,6.15,21.81,7.48,6.65,1.34,14.44,1.88,23.38,1.6,8.93-.28,16.48-1.49,22.63-3.62,5.77-2.13,12.57-5.26,20.41-9.39,7.84-4.14,14.6-8.62,20.28-13.47,3.03-2.43,6.62-5.66,10.78-9.67,4.15-4.02,8.49-8.24,13.02-12.66,4.53-4.42,8.76-8.82,12.71-13.23,1.88-2.1,3.65-4.1,5.32-6.02,3.71,2.13,7.87,3.6,12.49,4.39,5.28,1.01,10.55,1.08,15.81.26,5.25-.82,10.05-2.52,14.37-5.09,7.43-5.01,14.32-12.48,20.66-22.41,6.34-9.93,11.84-22,16.54-36.19l3.86-11.82,7.02-2.99c4.08-1.93,8.7-4.6,13.85-8.01,1.49-.98,3.1-2.12,4.82-3.37-.03.13-.06.25-.09.38-1.7,7.49-3.24,14.97-4.64,22.43-1.39,7.46-2.54,14.37-3.44,20.71-.89,6.34-1.42,11.81-1.58,16.4-.15,4.59.15,7.61.9,9.06,1.54,3.21,4.62,5.72,9.22,7.55,4.61,1.83,9.48,2.49,14.61,1.98,3.92-.39,6.64-1.42,8.16-3.1,1.51-1.67,2.93-5.02,4.27-10.03.75-4.65,3.83-12.12,9.21-22.42,2.81-5.46,6.36-11.99,10.64-19.59,4.28-7.59,8.52-14.8,12.73-21.63,4.2-6.82,7.83-12.52,10.89-17.1,3.05-4.57,4.74-6.72,5.08-6.45.03.3-.17,1.39-.59,3.26-.43,1.87-.82,4.05-1.18,6.52-.67,2.51-1.39,6.02-2.16,10.51-.78,4.5-1.4,8.91-1.89,13.23-.58,3.42-.99,6.2-1.23,8.36-.24,2.16-.34,4.31-.28,6.43.05,2.13.13,4.41.22,6.84.08,2.44.3,5.31.63,8.63.66,6.65,1.18,11.17,1.58,13.57.39,2.41,1.35,5.21,2.89,8.41,5.4,11.36,12.42,17.53,21.06,18.5.94.21,2.24.31,3.92.3,1.67-.02,3.25-.25,4.74-.7,3.59-.66,6.9-1.99,9.9-3.96,3.01-1.98,6.16-5.49,9.48-10.55,3.31-5.06,7.12-11.99,11.43-20.81,2.4-4.92,5.12-10.68,8.12-17.22-.81,5.92-1.29,11.07-1.44,15.42-.15,4.59.15,7.61.9,9.06,1.54,3.21,4.61,5.72,9.21,7.55,4.61,1.83,9.48,2.49,14.61,1.98,3.92-.39,6.64-1.42,8.16-3.1,1.51-1.67,2.93-5.02,4.27-10.03.75-4.65,3.83-12.12,9.22-22.42,2.81-5.46,6.36-11.99,10.64-19.59,4.28-7.59,8.52-14.8,12.72-21.63,4.2-6.82,7.83-12.52,10.89-17.1,3.05-4.57,4.75-6.72,5.08-6.45.03.3-.17,1.39-.59,3.26-.43,1.87-.82,4.05-1.18,6.52-.67,2.51-1.39,6.01-2.16,10.51-.78,4.5-1.4,8.91-1.89,13.23-.58,3.42-.99,6.2-1.23,8.36-.24,2.16-.33,4.31-.28,6.43.05,2.13.13,4.41.22,6.84.08,2.44.3,5.31.63,8.63.66,6.65,1.18,11.17,1.58,13.57.39,2.41,1.35,5.21,2.89,8.41,5.4,11.36,12.41,17.53,21.06,18.5.94.21,2.24.31,3.92.3,1.67-.02,3.25-.25,4.74-.7,3.6-.66,6.9-1.99,9.9-3.96,3.01-1.98,6.16-5.49,9.48-10.55,3.31-5.05,7.12-11.99,11.43-20.81,4-8.19,8.85-18.67,14.52-31.38-.01.1-.03.2-.05.3-1.44,10.26-1.48,19.66-.12,28.21,1.37,8.55,4.75,15.15,10.13,19.8,2.54,2.08,5.74,4.23,9.59,6.44,3.85,2.21,8.05,4.06,12.61,5.56,4.55,1.49,9.04,2.28,13.46,2.36,4.41.08,8.45-1.09,12.1-3.53,7.76-5.44,15.52-12.17,23.28-20.2,7.76-8.03,15.06-16.79,21.9-26.29,4.96-6.89,9.45-14.05,13.47-21.46.03.3.06.57.09.88.96,6.62,1.63,11.05,2.01,13.3.38,2.25,1.31,4.68,2.78,7.27,3.02,5.81,7.6,10.46,13.74,13.97,6.14,3.51,13.4,5.92,21.77,7.22,4.92.43,9.27.45,13.05.08,3.77-.37,8.18-1.27,13.23-2.69,10.33-3.46,20.75-9.91,31.26-19.35,10.5-9.43,20.65-21.65,30.45-36.66.95-1.46,2.02-3.18,3.22-5.15-.03.38-.07.77-.1,1.14-.96,11.99-.56,22.32,1.21,30.98,2.73,11.51,7.53,19.87,14.39,25.08,6.91,5.65,13.31,8.54,19.21,8.63,6.59.25,11.43-1.25,14.51-4.5-8.84-.03-14.66-6.14-17.45-18.32-2.73-11.51-3.02-27-.88-46.47,2.59-19.51,6.8-39.87,12.63-61.07,5.89-20.52,13.4-40.75,22.52-60.69,1.53-2.87,3.05-5.74,4.58-8.61,1.53-2.87,3.05-5.74,4.58-8.61,7.81-1.23,19.5-.92,35.1.93,10.36,1.69,17.45,4.61,21.26,8.76,1.98-.65,2.8-2.66,2.46-6.02ZM1525.35,1002.53c2.21-5.14,4.9-10.73,8.06-16.75,3.16-6.01,6.48-11.73,9.97-17.13,3.48-5.4,6.42-9.13,8.81-11.18-.08,4.42-.78,9.8-2.09,16.16-1.31,6.35-3.3,12.45-5.96,18.29-2.66,5.84-5.8,10.76-9.43,14.74-3.63,3.99-7.78,5.83-12.48,5.52-.13-1.28.92-4.5,3.13-9.65ZM1129.25,1059.16c-.61,1.59-1.4,3.57-2.38,5.96-.99,2.39-2.1,4.94-3.36,7.66-1.26,2.72-2.39,5.2-3.38,7.43-3.63,6.47-7.41,12.25-11.32,17.37-3.92,5.12-7.71,9.23-11.36,12.34-3.96,3.14-6.7,4.78-8.2,4.93-1.52.15-3.16-1.06-4.94-3.63-1.09-1.72-1.69-4.71-1.81-8.97-.12-4.26.23-9.18,1.05-14.75.82-5.57,2.12-11.65,3.91-18.23,1.79-6.58,3.89-13.04,6.31-19.39l2.59-6.21,5.43,4.04c5.31,4.36,12.89,6.96,22.74,7.81.63.25,1.25.33,1.86.27.6-.06,1.22.04,1.86.27.63.24,1.25.33,1.86.27.03.3-.26,1.25-.86,2.83ZM1134.8,1038.93c-.82,4.05-1.42,6.48-1.8,7.27-.38.8-1.33,1.28-2.83,1.43-7.31.12-12.52-.89-15.63-3.02-3.11-2.13-4.96-6.21-5.56-12.26-.27-2.72-.19-5.7.26-8.95.44-3.25,1.19-6.45,2.25-9.6,1.06-3.15,2.3-6.02,3.72-8.61,1.42-2.58,2.98-4.56,4.67-5.95.57-.36,1.3-.74,2.18-1.13.88-.39,1.61-.62,2.22-.68,2.35-.84,4.56-.15,6.61,2.09,2.74,3.09,4.48,8.25,5.2,15.5.72,7.25.29,15.23-1.29,23.92Z", "M311.9,1063.94h-85.93v-207.92c0-6.63-5.37-12-12-12h-58.67c-6.63,0-12,5.37-12,12v268.04c0,6.63,5.37,12,12,12h156.6c6.63,0,12-5.37,12-12v-48.12c0-6.63-5.37-12-12-12Z", "M509.98,923.46h-55.3c-6.63,0-12,5.37-12,12v129.12c0,2.63-1.39,5-3.64,6.2-4.48,2.4-10.74,3.7-18.1,3.76h-.32c-4.13,0-9.6-.71-12.26-4.12-.72-.92-1.15-1.99-1.3-2.39v-132.58c0-6.63-5.37-12-12-12h-55.3c-6.63,0-12,5.37-12,12v126.39c0,7.36,1.06,14.55,3.14,21.38,5.15,16.89,18.3,46.17,48.42,52.57,8.45,1.79,16.65,2.7,24.37,2.7,23.87,0,39.63-8.46,49.49-16.02.13.3.26.59.39.88,3.83,8.42,10.4,12.18,21.29,12.18.82,0,1.69-.02,2.6-.06l32.31.58c.07,0,.14,0,.22,0,3.14,0,6.16-1.23,8.41-3.44,2.3-2.26,3.59-5.34,3.59-8.56v-188.6c0-6.63-5.37-12-12-12Z", "M686.34,923.72c-8.45-1.79-16.64-2.7-24.36-2.7-23.87,0-39.63,8.46-49.49,16.02-.13-.3-.26-.59-.39-.88-3.83-8.42-10.4-12.17-21.29-12.18-.82,0-1.69.02-2.6.06l-32.31-.58c-.07,0-.14,0-.22,0-3.14,0-6.16,1.23-8.41,3.44-2.3,2.26-3.59,5.34-3.59,8.56v188.6c0,6.63,5.37,12,12,12h55.3c6.63,0,12-5.37,12-12v-129.12c0-2.63,1.39-5,3.64-6.2,4.48-2.4,10.74-3.7,18.1-3.76h.33s0,0,0,0c4.12,0,9.6.72,12.25,4.13.72.92,1.15,1.99,1.3,2.39v132.58c0,6.63,5.37,12,12,12h55.3c6.63,0,12-5.37,12-12v-126.39c0-7.36-1.06-14.55-3.14-21.38-5.15-16.89-18.3-46.17-48.42-52.57Z", "M947.86,929.29c-2.4-3.64-6.44-5.82-10.8-5.84l-37.92-.17s-.04,0-.05,0c-13.09,0-24.92,7.77-30.12,19.78-.13.31-.25.62-.36.92l-25.37,73.28-27.38-75.84c-.08-.21-.16-.42-.25-.62-4.53-10.64-14.93-17.52-26.49-17.52h-.1s-47.23.17-47.23.17c-4.39.02-8.45,2.22-10.85,5.9-2.4,3.68-2.79,8.28-1.03,12.31l73.03,167.63-32.07,67.52c-1.92,4.04-1.64,8.72.74,12.51,2.38,3.79,6.47,6.07,10.95,6.09l38.89.22h.17c12.44,0,23.6-7.41,28.43-18.88l98.96-235.23c1.69-4.02,1.26-8.59-1.14-12.22ZM789.06,935.28s.04,0,.05,0c.2,0,.39.02.59.02-.21,0-.43-.02-.64-.02Z"];
+function lcLogo(luny,conn,cls){return '<svg class="'+(cls||'lclogo')+'" viewBox="110 730 1800 470" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="LunyConnect">'+LC_LOGO_D.map(function(d,i){return '<path class="'+(i<2?'lc-c'+i:'lc-l lc-l'+i)+'" fill="'+(i<2?conn:luny)+'" d="'+d+'"/>';}).join('')+'</svg>';}
+</script>
+<script>
+var LCM=(function(){
+ var API="https://juxqmdfkuwojniudivbi.supabase.co/functions/v1/connect-api", PHONE="",
+     CLIP="https://d2ol7oe51mr4n9.cloudfront.net/user_3JsKSvqCKdGfcyuXESfBxM5FPda/b2781ebf-c4ae-4a20-87eb-2d6680f5d513.mp4",
+     QRLIB="https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js", SLIDE_MS=16000, KEY="lw_lcmode";
+ var g=function(i){return document.getElementById(i);}, mk=function(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;};
+ var root=g("lcm"), slides=[].slice.call(root.querySelectorAll(".sl")), on=false, si=0, slideAt=0, paused=false, poll=null, tickT=null, since=0, first=true,
+     guests=[], byId={}, avCache={}, laneEls={}, queue=[], busy=false, cycles=0, ac=null;
+ g("lcLogo").innerHTML=lcLogo("#1F1F21","#3FA9D3");
+ g("lcUrl").textContent=PHONE.replace(/^https:\/\//,"").replace(/\/$/,"");
+ (function(){var f=g("lcFlakes");for(var i=0;i<38;i++){var e=mk("i"),z=3+Math.random()*7;e.style.cssText="left:"+(Math.random()*100)+"%;width:"+z+"px;height:"+z+"px;opacity:"+(.35+Math.random()*.55)+";animation-duration:"+(9+Math.random()*12)+"s;animation-delay:-"+(Math.random()*20)+"s;--dx:"+(Math.random()*8-4)+"vw";f.append(e);}})();
+ slides.forEach(function(){g("lcDots").append(mk("b"));});
+ function avUrl(a){var k=JSON.stringify(a||{});if(!avCache[k])avCache[k]=PAV.url(a||{},200);return avCache[k];}
+ function avNoBg(a){var k="nb"+JSON.stringify(a||{});if(!avCache[k])avCache[k]=PAV.url(a||{},200,{noBg:true});return avCache[k];}
+ function fmt(n){return n>=1e6?(n/1e6).toLocaleString("de-DE",{maximumFractionDigits:1})+" Mio.":n>=1e3?Math.round(n/1e3).toLocaleString("de-DE")+" Tsd.":String(n);}
+ function sigSvg(sig,anim){var s='<svg viewBox="0 0 1000 420" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">';(sig||[]).forEach(function(p,i){var d="",L=0,px,py;for(var j=0;j<p.length;j+=2){var x=Math.round(p[j]*1000),y=Math.round(p[j+1]*420);d+=(j?"L":"M")+x+" "+y;if(j)L+=Math.hypot(x-px,y-py);px=x;py=y;}if(p.length===2)d+="l1 0";s+='<path d="'+d+'" fill="none" stroke="#1F1F21" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"'+(anim?' style="--len:'+Math.ceil(L+2)+';--i:'+i+'"':'')+'/>';});return s+"</svg>";}
+ function sub(gu){var c=gu.creator_key&&LC_GUESTS.filter(function(x){return x.k===gu.creator_key;})[0];return c?c.tag:(gu.handle||gu.role||"Gast");}
+ /* audio */
+ function actx(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==="suspended")ac.resume();}catch(e){}return ac;}
+ function bells(){var a=actx();if(!a)return;var t=a.currentTime+.02;[1568,1976,2349,3136,2637].forEach(function(f,i){var o=a.createOscillator(),gn=a.createGain();o.type="triangle";o.frequency.value=f;gn.gain.setValueAtTime(.0001,t+i*.09);gn.gain.exponentialRampToValueAtTime(.16,t+i*.09+.01);gn.gain.exponentialRampToValueAtTime(.0001,t+i*.09+.7);o.connect(gn).connect(a.destination);o.start(t+i*.09);o.stop(t+i*.09+.75);});}
+ function pop(){var a=actx();if(!a)return;var t=a.currentTime,o=a.createOscillator(),gn=a.createGain();o.frequency.setValueAtTime(700,t);o.frequency.exponentialRampToValueAtTime(180,t+.18);gn.gain.setValueAtTime(.2,t);gn.gain.exponentialRampToValueAtTime(.0001,t+.2);o.connect(gn).connect(a.destination);o.start(t);o.stop(t+.22);}
+ /* QR */
+ function loadQr(cb){if(window.qrcode)return cb();var s=mk("script");s.src=QRLIB;s.onload=cb;document.head.append(s);}
+ function qr(){if(!PHONE){g("lcQr").textContent="";g("lcQr2").textContent="";return;}loadQr(function(){try{var q=qrcode(0,"M");q.addData(PHONE);q.make();var svg=q.createSvgTag({cellSize:4,margin:1,scalable:true});g("lcQr").innerHTML=svg;g("lcQr2").innerHTML=svg;}catch(e){}});}
+
+ function logoAnim(){var a=g("lcAnim");a.textContent="";var r=mk("div","ring"),b=mk("div","burst");for(var i=0;i<26;i++){var e=mk("i"),an=i/26*Math.PI*2,d=18+Math.random()*22;e.style.setProperty("--bx",(Math.cos(an)*d)+"vw");e.style.setProperty("--by",(Math.sin(an)*d*.6)+"vh");b.append(e);}
+  var lw=mk("div");lw.innerHTML=lcLogo("#1F1F21","#3FA9D3");var xm=mk("div","xm");"X-MAS MEET-UP".split("").forEach(function(ch,i){var s=mk("span",ch===" "?"sp":null,ch===" "?"":ch);s.style.setProperty("--i",i);xm.append(s);});
+  var sl=mk("div","sant","🛷🦌🦌");a.append(r,b,sl,lw,xm,mk("div","tagl","Warm Drinks · Good Food · Great People"));var dt=mk("div","dt");dt.append(mk("span",null,"Do 10.12."),mk("span",null,"·"),mk("span",null,"LunyOne Langenfeld"));a.append(dt);setTimeout(bells,1000);}
+ /* slideshow */
+ function showSlide(i){si=(i+slides.length)%slides.length;slideAt=Date.now();var k=slides[si].dataset.k;
+  slides.forEach(function(s,j){s.classList.toggle("on",j===si);});[].forEach.call(g("lcDots").children,function(b,j){b.classList.toggle("on",j===si);});
+  root.classList.toggle("nolane",k==="parade"||k==="logo");root.classList.toggle("logo",k==="logo");if(k==="logo")logoAnim();render(k);
+  if(si===0&&i!==0){cycles++;if(cycles%3===0)playClip(false);}}
+ function slideMs(){return slides[si].dataset.k==="logo"?9000:SLIDE_MS;}
+ function render(k){
+  if(k==="checkin"){var r=g("lcRecent");r.textContent="";guests.slice(-7).reverse().forEach(function(gu){var im=mk("img");im.src=avUrl(gu.avatar);r.append(im);});}
+  if(k==="guestbook"){var gb=g("lcGb"),list=guests.filter(function(x){return x.sig;}),per=8,pages=Math.max(1,Math.ceil(list.length/per)),pg=Math.floor((Date.now()/SLIDE_MS))%pages;gb.textContent="";
+   if(!list.length)gb.append(mk("div","empty","Noch keine Unterschriften. Scan den QR-Code und sei die erste Person im Gästebuch."));
+   list.slice().reverse().slice(pg*per,pg*per+per).forEach(function(gu,i){var c=mk("div","glass gbc");c.style.setProperty("--i",i);var im=mk("img");im.src=avUrl(gu.avatar);var sv=mk("div","sgw");sv.innerHTML=sigSvg(gu.sig);var nm=mk("div","lc-nm",gu.name);nm.append(mk("small",null,sub(gu)));c.append(im,sv,nm);gb.append(c);});
+   g("lcGbSub").textContent=list.length+" Unterschrift"+(list.length===1?"":"en")+(pages>1?" · Seite "+(pg+1)+"/"+pages:"");}
+  if(k==="parade"){var p=g("lcParade");p.textContent="";var list2=guests.length?guests:[];var n=list2.length;
+   if(!n){var e=mk("div","empty","Hier laufen gleich alle Avatare durch den Schnee. Check dich ein!");e.style.cssText="position:absolute;left:0;top:14vh";p.append(e);}
+   list2.forEach(function(gu,i){var w=mk("div","walker"),depth=(i%3),h=[19,15,12][depth];w.dataset.id=gu.id;w.style.setProperty("--y",[6,20,31][depth]+"vh");w.style.setProperty("--h",h+"vh");var dur=24+depth*7+(i%5);w.style.setProperty("--d",dur+"s");w.style.setProperty("--dl","-"+((i*dur/Math.max(1,Math.ceil(n/3))+i*1.7)%dur)+"s");w.style.zIndex=10-depth;
+    var b=mk("div","bob");var im=mk("img");im.src=avNoBg(gu.avatar);b.append(im,mk("div","tagn",gu.name));w.append(b);p.append(w);});}
+  if(k==="leader"){var rows=g("lcRows"),sc=guests.filter(function(x){return x.score>0;}).sort(function(a,b){return b.score-a.score;});rows.textContent="";
+   if(!sc.length)rows.append(mk("div","glass empty","Noch kein Highscore. Wer fängt die meisten Geschenke?"));
+   sc.slice(0,5).forEach(function(gu,i){var r=mk("div","glass lr"+(i===0?" lc-first":""));r.style.setProperty("--i",i);var im=mk("img");im.src=avUrl(gu.avatar);r.append(mk("div","lc-rk",i===0?"👑":String(i+1)),im,mk("div","lc-nm",gu.name),mk("div","sc",gu.score+" 🎁"));rows.append(r);});
+   g("lcLbSub").textContent=sc.length?sc.length+" Spieler":"";}
+  if(k==="reach"){var cg=g("lcCg"),inKeys={},tot=0,cr=0;cg.textContent="";guests.forEach(function(x){if(x.creator_key)inKeys[x.creator_key]=x;});
+   LC_GUESTS.forEach(function(c){var gu=inKeys[c.k],d=mk("div","cr glass "+(gu?"in":"lc-out")),av=mk("div","lc-av");if(gu){var im=mk("img");im.src=avUrl(gu.avatar);av.append(im);tot+=c.f;cr++;}else av.textContent=c.n.slice(0,2).toUpperCase();d.append(av,mk("div","lc-nm",c.n),mk("div","fl",fmt(c.f)));cg.append(d);});
+   g("lcReach").textContent=fmt(tot).replace(" Mio."," Mio");g("lcReachSub").textContent=cr+" von "+LC_GUESTS.length+" Creatorn sind eingecheckt, zusammen "+fmt(tot)+" Follower. Insgesamt kommen heute 10,18 Mio. Follower zusammen.";}
+ }
+ /* lane: everyone stands in the snow at the bottom */
+ function layoutLane(){var L=g("lcLane"),n=guests.length,max=Math.min(n,22),list=guests.slice(-max);
+  Object.keys(laneEls).forEach(function(id){if(!list.some(function(x){return x.id===id;})){laneEls[id].remove();delete laneEls[id];}});
+  list.forEach(function(gu,i){var e=laneEls[gu.id];if(!e){e=mk("div","lav");var inn=mk("div","in");inn.style.setProperty("--dl",(-Math.random()*2.4)+"s");var im=mk("img");inn.append(im,mk("div","tagn"));e.append(inn);L.append(e);laneEls[gu.id]=e;}
+   e.querySelector("img").src=avNoBg(gu.avatar);e.querySelector(".tagn").textContent=gu.name;e.style.left=(max<=1?50:6+i*(88/(max-1)))+"%";});}
+ function actorEl(id){if(slides[si].dataset.k==="parade"){var w=root.querySelector('.walker[data-id="'+id+'"] .bob');if(w)return w;}var l=laneEls[id];return l?l.querySelector(".in"):null;}
+ function bubble(id,txt){var a=actorEl(id);if(!a)return;var b=mk("div","bub",txt);a.append(b);setTimeout(function(){b.remove();},2700);}
+ function anim(id,kf,o){var a=actorEl(id);if(a&&a.animate)a.animate(kf,o);}
+ function snowball(id){var from=actorEl(id),others=Object.keys(laneEls).filter(function(x){return x!==id;});if(!from)return;var to=others.length?laneEls[others[Math.floor(Math.random()*others.length)]].querySelector(".in"):null;
+  var fr=from.getBoundingClientRect(),tr=to?to.getBoundingClientRect():{left:innerWidth*.5,top:innerHeight*.3,width:0,height:0};var b=mk("div","ball");root.append(b);
+  var x0=fr.left+fr.width*.7,y0=fr.top+fr.height*.35,x1=tr.left+tr.width/2,y1=tr.top+tr.height*.3;
+  var an=b.animate([{transform:"translate3d("+x0+"px,"+y0+"px,0)"},{transform:"translate3d("+((x0+x1)/2)+"px,"+(Math.min(y0,y1)-innerHeight*.22)+"px,0)"},{transform:"translate3d("+x1+"px,"+y1+"px,0)"}],{duration:900,easing:"ease-in"});
+  an.onfinish=function(){b.remove();pop();if(to){to.animate([{transform:"rotate(0)"},{transform:"rotate(-14deg)"},{transform:"rotate(10deg)"},{transform:"rotate(0)"}],{duration:600});var bb=mk("div","bub","❄️ Treffer!");to.append(bb);setTimeout(function(){bb.remove();},2700);}};}
+ function toast(img,txt){var t=g("lcToast");t.textContent="";if(img){var im=mk("img");im.src=img;t.append(im);}t.append(document.createTextNode(txt));t.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(function(){t.classList.remove("on");},4200);}
+ function confetti(){var c=g("lcConf");for(var i=0;i<46;i++){var e=mk("i");e.style.left=(Math.random()*100)+"%";e.style.background=["#A3DFF2","#fff","#D2312F","#2FA35A","#F2C230","#3FA9D3"][i%6];e.style.setProperty("--dx",(Math.random()*30-15)+"vw");e.style.setProperty("--r",(Math.random()*900-450)+"deg");e.style.animationDelay=(Math.random()*.6)+"s";c.append(e);setTimeout(function(x){return function(){x.remove();};}(e),4200);}}
+ /* live events */
+ function takeover(gu,done){busy=true;g("lcToImg").src=avUrl(gu.avatar);g("lcToWho").textContent=gu.name;g("lcToSub").textContent=sub(gu);g("lcToSig").innerHTML=gu.sig?sigSvg(gu.sig,true):"";var to=g("lcTo");to.classList.remove("on");void to.offsetWidth;to.classList.add("on");bells();confetti();
+  setTimeout(function(){to.classList.remove("on");busy=false;done&&done();},8500);}
+ function nextQ(){if(busy||!queue.length)return;var ev=queue.shift(),gu=byId[ev.guest_id];if(!gu)return nextQ();
+  if(ev.kind==="checkin"){takeover(gu,nextQ);return;}
+  if(ev.kind==="wave"){bubble(gu.id,"👋 Hey!");anim(gu.id,[{transform:"rotate(0)"},{transform:"rotate(-8deg)"},{transform:"rotate(8deg)"},{transform:"rotate(0)"}],{duration:500,iterations:3});}
+  if(ev.kind==="dance"){bubble(gu.id,"🕺 💃");anim(gu.id,[{transform:"scaleX(1)"},{transform:"scaleX(-1)"},{transform:"scaleX(1)"}],{duration:420,iterations:6});}
+  if(ev.kind==="jump"){bubble(gu.id,"Juhu!");anim(gu.id,[{transform:"translate3d(0,0,0)"},{transform:"translate3d(0,-6vh,0)",offset:.4},{transform:"translate3d(0,0,0)"}],{duration:700,iterations:3,easing:"ease-out"});}
+  if(ev.kind==="hohoho"){bubble(gu.id,"Ho ho ho! 🎅");bells();}
+  if(ev.kind==="snowball"){snowball(gu.id);}
+  if(ev.kind==="score"&&ev.data){toast(avUrl(gu.avatar),ev.data.best?"🏆 "+gu.name+": "+ev.data.score+" Geschenke, neuer Bestwert!":"🎁 "+gu.name+" hat "+ev.data.score+" Geschenke gefangen");}
+  setTimeout(nextQ,ev.kind==="checkin"?0:900);}
+ function load(){fetch(API+"?since="+since,{cache:"no-store"}).then(function(r){return r.json();}).then(function(d){
+  if(d.phoneUrl&&d.phoneUrl!==PHONE){PHONE=d.phoneUrl;g("lcUrl").textContent=PHONE.replace(/^https:\/\//,"").replace(/\/$/,"");qr();}
+  guests=d.guests||[];byId={};guests.forEach(function(x){byId[x.id]=x;});g("lcCount").textContent=guests.length;
+  var ev=d.events||[];if(ev.length){var mx=ev[ev.length-1].id;if(!first)ev.forEach(function(e){if(e.kind!=="update")queue.push(e);});since=Math.max(since,mx);}
+  first=false;layoutLane();var k=slides[si].dataset.k;if(k!=="parade"&&k!=="guestbook")render(k);nextQ();}).catch(function(){});}
+ function tick(){var d=new Date();g("lcClock").textContent=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
+  if(!paused&&!busy&&!root.classList.contains("playing")&&Date.now()-slideAt>slideMs())showSlide(si+1);}
+ /* intro clip */
+ var vid=null;function playClip(sound){var box=g("lcVid");if(!vid){vid=mk("video");vid.src=CLIP;vid.playsInline=true;vid.preload="auto";box.append(vid);vid.onended=function(){root.classList.remove("playing");showSlide(0);};vid.onerror=function(){root.classList.remove("playing");};}
+  root.classList.add("playing");vid.currentTime=0;vid.muted=!sound;var p=vid.play();if(p&&p.catch)p.catch(function(){vid.muted=true;vid.play().catch(function(){root.classList.remove("playing");});});
+  clearTimeout(playClip.t);playClip.t=setTimeout(function(){root.classList.remove("playing");},20000);}
+ function enter(silent){if(on)return;on=true;document.body.classList.add("lcm-on");root.setAttribute("aria-hidden","false");try{localStorage.setItem(KEY,String(Date.now()));}catch(e){}
+  qr();since=0;first=true;load();poll=setInterval(load,3000);tickT=setInterval(tick,500);showSlide(0);if(!silent)playClip(true);}
+ function exit(){if(!on)return;on=false;document.body.classList.remove("lcm-on");root.setAttribute("aria-hidden","true");clearInterval(poll);clearInterval(tickT);root.classList.remove("playing");if(vid)vid.pause();try{localStorage.removeItem(KEY);}catch(e){}}
+ function key(k){actx();if(root.classList.contains("playing")){if(k==="ok"||k==="back"||k==="right"){vid.pause();root.classList.remove("playing");slideAt=Date.now();}return;}
+  if(k==="back"||k==="menu"||k==="0"){exit();return;}
+  if(k==="right"||k==="chup"){showSlide(si+1);return;} if(k==="left"||k==="chdown"){showSlide(si-1);return;}
+  if(k==="ok"){paused=!paused;slideAt=Date.now();return;} if(k==="hold"||k==="red"){confetti();bells();return;} if(k==="green"||k==="play"||k==="playpause"){playClip(true);return;}
+  if(/^[1-9]$/.test(k)&&slides[+k-1]){showSlide(+k-1);}}
+ /* stay in LunyConnect mode across wall reloads on the evening itself, and open with ?lc=1 */
+ try{var t0=+localStorage.getItem(KEY)||0;if(/[?&]lc=1/.test(location.search)||(t0&&Date.now()-t0<8*3600e3))setTimeout(function(){enter(true);},400);}catch(e){}
+ document.addEventListener("keydown",function(e){if(!on)return;var m={ArrowLeft:"left",ArrowRight:"right",Enter:"ok",Escape:"back",Backspace:"back"};if(m[e.key]){e.preventDefault();key(m[e.key]);}});
+ return {get on(){return on;},enter:enter,exit:exit,key:key,clip:playClip};
+})();
+</script>
+<!-- ===== /LunyConnect Mode ===== -->
