@@ -139,7 +139,11 @@ input[type=text]:focus{border-color:var(--deep)}
   <section id="s3" class="hide">
     <h1 style="font-size:32px">Du bist auf der Wall! 🎄</h1>
     <div class="card me"><canvas id="meA" width="160" height="200"></canvas><div><div class="n" id="meN"></div><div class="s" id="meS">Schau mal auf den Fernseher.</div><button class="btn ice" id="meE" style="margin-top:10px;padding:10px 16px;font-size:14px;width:auto">🎨 Avatar anpassen</button></div></div>
+    <div class="card" id="tban" style="display:none;background:#1F1F21;color:#fff;margin:12px 0"><div style="display:flex;align-items:center;gap:12px"><div style="font-size:30px">🏆</div><div style="flex:1"><b id="tbT" style="font:900 17px Montserrat">Live-Turnier!</b><div id="tbS" style="font-size:13px;opacity:.8"></div></div><button class="btn ice" id="tbP" style="width:auto;padding:12px 16px">Spielen</button></div></div>
     <div class="card" id="gm" style="display:flex;gap:12px;align-items:center;margin:12px 0 14px"><div id="gmI" style="width:46px;height:46px;border-radius:12px;flex:none;display:grid;place-items:center;font-size:24px">🎁</div><div><div class="lbl" style="margin:0 0 2px">Dein Goodie-Match heute</div><b id="gmN" style="font:800 18px Montserrat"></b><div id="gmT" style="font-size:13px;color:var(--mut);margin-top:2px"></div></div></div>
+    <div class="card" id="cq" style="margin-bottom:14px"><div class="lbl" style="margin-top:0">Connect-Quest 🤝</div>
+      <div style="display:flex;gap:14px;align-items:center"><div id="cqQr" style="width:118px;height:118px;flex:none;background:#fff;border-radius:14px;padding:6px"></div>
+      <div><b style="font:900 30px Montserrat" id="cqN">0</b> <span style="color:var(--mut);font-weight:600">Connections</span><div style="font-size:13px;color:var(--mut);margin-top:4px;line-height:1.4">Lass andere deinen Code mit der Handykamera scannen oder scann ihren. Jede Verbindung erscheint als Linie auf dem TV.</div></div></div></div>
     <div class="lbl">Mach was auf dem TV</div>
     <div class="acts">
       <button class="act" data-a="wave"><b>👋</b>Winken</button>
@@ -148,6 +152,7 @@ input[type=text]:focus{border-color:var(--deep)}
       <button class="act" data-a="jump"><b>🦘</b>Springen</button>
       <button class="act" data-a="hohoho"><b>🎅</b>Ho ho ho</button>
       <button class="act" id="edit"><b>🎨</b>Avatar ändern</button>
+      <button class="act" id="resign"><b>✍️</b>Neu unterschreiben</button>
     </div>
     <div class="lbl">Minigames · Highscores live auf dem TV</div>
     <div class="card gcard">
@@ -164,6 +169,14 @@ input[type=text]:focus{border-color:var(--deep)}
 
 <div id="game" class="hide"><canvas id="gc"></canvas><div class="ghud"><span id="gS">0</span><span id="gT">30</span></div>
   <div class="gover hide" id="gOver"><div class="card"><div class="lbl" style="margin-top:0" id="gLbl">Geschenke gefangen</div><div class="big" id="gFin">0</div><div style="margin:8px 0 16px;color:var(--mut)" id="gMsg"></div><div class="row"><button class="btn ghost" id="gClose">Fertig</button><button class="btn" id="gAgain">Nochmal</button></div></div></div></div>
+<div id="lt" class="hide" style="position:fixed;inset:0;z-index:8;background:radial-gradient(circle at 50% 40%,#1E4A3A,#0E1F2A);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center;touch-action:manipulation;user-select:none;-webkit-user-select:none">
+  <div style="font:800 12px Montserrat;letter-spacing:.2em;text-transform:uppercase;opacity:.8">Alle zusammen</div>
+  <div style="font:900 30px/1.1 Montserrat" id="ltH">Bringt den Baum zum Leuchten!</div>
+  <button id="ltB" style="width:220px;height:220px;border-radius:50%;border:0;background:radial-gradient(circle at 35% 30%,#FFE98A,#F2C230 45%,#C9822B);font:900 26px Montserrat;color:#1F1F21;box-shadow:0 0 60px rgba(242,194,48,.6)">TIPPEN!<br>🎄</button>
+  <div style="width:80%;height:14px;background:rgba(255,255,255,.15);border-radius:99px;overflow:hidden"><div id="ltBar" style="height:100%;width:0;background:linear-gradient(90deg,#F2C230,#FFE98A);transition:width .4s"></div></div>
+  <div id="ltS" style="font-weight:700;opacity:.85"></div>
+  <button id="ltX" style="background:none;border:0;color:#fff;opacity:.6;font:600 14px Inter;text-decoration:underline">Schließen</button>
+</div>
 <div class="toast" id="toast"></div>
 
 <script>/* LunyConnect pixel avatar: 16 x 20 grid, shared by the phone page and the TV. */
@@ -408,9 +421,11 @@ cv.addEventListener("pointermove",function(e){if(!cur)return;e.preventDefault();
 ["pointerup","pointercancel"].forEach(function(t){cv.addEventListener(t,function(){cur=null;});});
 window.addEventListener("resize",function(){if(!$("s2").classList.contains("hide"))sizePad();});
 $("clr").onclick=function(){strokes=[];redraw();};
-$("back2").onclick=function(){show(1);buildAv();};
+$("back2").onclick=function(){if(me&&me.id){done();return;}show(1);buildAv();};
 $("go2").onclick=function(){
  if(!strokes.length){$("e2").textContent="Bitte kurz unterschreiben.";return;}
+ if(me&&me.id){var sg=strokes.map(function(s){var o=[];for(var i=0;i<s.length&&i<1400;i+=2)o.push(Math.round(s[i]*1000)/1000,Math.round(s[i+1]*1000)/1000);return o;}).filter(function(s){return s.length>=2;});
+  post({op:"update",id:me.id,token:me.token,sig:sg}).then(function(r){toast(r&&r.ok?"Neue Unterschrift ist im Gästebuch ✍️":"Hat nicht geklappt, bitte nochmal");if(r&&r.ok)done();}).catch(function(){toast("Keine Verbindung");});return;}
  if(!$("ok").checked){$("e2").textContent="Bitte kurz bestätigen, dass wir dich auf dem TV zeigen dürfen.";return;}
  $("e2").textContent="";var b=$("go2");b.disabled=true;b.textContent="Checke ein…";
  var pts=0,sig=strokes.map(function(s){var o=[];for(var i=0;i<s.length;i+=2){if(pts>=2800)break;o.push(Math.round(s[i]*1000)/1000,Math.round(s[i+1]*1000)/1000);pts++;}return o;}).filter(function(s){return s.length>=2;});
@@ -530,6 +545,35 @@ function renderBests(){$("best").textContent=bestOf("gifts");$("best2").textCont
 $("play").onclick=function(){startGame("gifts");};$("play2").onclick=function(){startGame("tower");};$("gAgain").onclick=function(){startGame(GAME);};
 $("gClose").onclick=function(){$("game").classList.add("hide");if(G)G.run=false;G=null;};
 
+/* ===== live state: tourney, lights, connect-quest ===== */
+var QRLIB="https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js";
+function loadQr(cb){if(window.qrcode)return cb();var s=document.createElement("script");s.src=QRLIB;s.onload=cb;document.head.append(s);}
+function myCode(){return me&&me.id?me.id.replace(/-/g,"").slice(0,8):"";}
+function drawMyQr(){if(!me||!me.id)return;loadQr(function(){try{var q=qrcode(0,"M");q.addData(location.origin+location.pathname+"?c="+myCode());q.make();$("cqQr").innerHTML=q.createSvgTag({cellSize:3,margin:0,scalable:true});}catch(e){}});}
+function doConnect(code){post({op:"connect",id:me.id,token:me.token,code:code}).then(function(r){if(r.ok){$("cqN").textContent=r.conn;if(r.fresh)spark(innerWidth/2,innerHeight/2,null,24);toast(r.fresh?"Connected mit "+r.name+"! 🤝 Läuft auf dem TV":"Mit "+r.name+" bist du schon connected");}else toast(r.error||"Hat nicht geklappt");}).catch(function(){toast("Keine Verbindung");});}
+var pend=(location.search.match(/[?&]c=([0-9a-f]{8})/i)||[])[1];if(pend){LS.set("lc_pend",pend.toLowerCase());history.replaceState(null,"",location.pathname);}
+function flushPend(){var c=LS.get("lc_pend",null);if(c&&me&&me.id){LS.set("lc_pend",null);doConnect(c);}}
+$("resign").onclick=function(){strokes=[];show(2);sizePad();$("go2").textContent="Unterschrift speichern";$("ok").parentNode.style.display="none";};
+var LST=null,taps=0,ltDone=false,ltClosed=0;
+function fmtT(ms){var s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0");}
+function poll(){if(!me||!me.id||document.visibilityState!=="visible")return;fetch(API+"?lite=1&me="+me.id,{cache:"no-store"}).then(function(r){return r.json();}).then(function(d){LST=d;LST.off=d.now-Date.now();$("cqN").textContent=d.conn||0;
+  var l=d.state&&d.state.l;if(l){var pct=Math.min(100,(d.taps||0)/l.goal*100);$("ltBar").style.width=pct+"%";$("ltS").textContent=(d.taps||0)+" / "+l.goal+" Taps";
+   if(pct>=100&&!ltDone){ltDone=true;$("ltH").textContent="Der Baum leuchtet! 🎄✨";$("ltB").textContent="🎉";if(navigator.vibrate)navigator.vibrate([60,40,60,40,120]);}
+   if(ltClosed!==l.start&&$("lt").classList.contains("hide")&&!ltDone)$("lt").classList.remove("hide");}else{$("lt").classList.add("hide");ltDone=false;$("ltH").textContent="Bringt den Baum zum Leuchten!";$("ltB").innerHTML="TIPPEN!<br>🎄";}
+  tban();}).catch(function(){});}
+function tban(){var t=LST&&LST.state&&LST.state.t,b=$("tban");if(!t){b.style.display="none";return;}var n=Date.now()+(LST.off||0);
+ if(n>t.end+60000){b.style.display="none";return;}b.style.display="block";var rk="";if(LST.tb){LST.tb.forEach(function(x,i){if(me&&x.id===me.id)rk=" · Du bist Platz "+(i+1)+" ("+x.s+")";});}
+ if(n<t.start){$("tbT").textContent="Turnier startet gleich!";$("tbS").textContent="In "+Math.ceil((t.start-n)/1000)+" Sekunden. Bester Geschenke-Jagd-Score gewinnt.";$("tbP").style.display="none";}
+ else if(n<t.end){$("tbT").textContent="Live-Turnier läuft! "+fmtT(t.end-n);$("tbS").textContent="Bester Geschenke-Jagd-Score zählt"+rk;$("tbP").style.display="";}
+ else{$("tbT").textContent="Turnier vorbei 🏁";$("tbS").textContent="Siegerehrung auf dem TV"+rk;$("tbP").style.display="none";}}
+$("tbP").onclick=function(){startGame("gifts");};
+function spark(x,y,host,n){for(var i=0;i<(n||7);i++){var e=document.createElement("i"),a=Math.random()*6.28,r=40+Math.random()*70;e.style.cssText="position:fixed;left:"+x+"px;top:"+y+"px;width:8px;height:8px;border-radius:50%;pointer-events:none;z-index:20;background:"+["#F2C230","#FF5A4F","#7CE0A3","#A3DFF2","#fff"][i%5]+";transition:transform .7s cubic-bezier(.1,.8,.3,1),opacity .7s";document.body.append(e);(function(e,a,r){requestAnimationFrame(function(){e.style.transform="translate("+Math.cos(a)*r+"px,"+Math.sin(a)*r+"px) scale(.4)";e.style.opacity="0";});setTimeout(function(){e.remove();},750);})(e,a,r);}}
+$("ltB").addEventListener("pointerdown",function(e){spark(e.clientX,e.clientY,null,6);});
+$("ltB").onclick=function(){if(ltDone)return;taps++;var b=$("ltB");b.style.transform="scale(.93)";setTimeout(function(){b.style.transform="";},80);if(navigator.vibrate)navigator.vibrate(8);};
+$("ltX").onclick=function(){$("lt").classList.add("hide");ltClosed=LST&&LST.state&&LST.state.l?LST.state.l.start:0;};
+setInterval(function(){if(taps&&me&&me.id){var n=Math.min(25,taps);taps-=n;post({op:"tap",id:me.id,token:me.token,n:n}).catch(function(){});}},1000);
+setInterval(poll,4000);setInterval(tban,1000);
+var _done=done;done=function(){_done();$("go2").textContent="Einchecken ✨";$("ok").parentNode.style.display="";drawMyQr();flushPend();poll();};
 /* resume */
 if(me&&me.id){st.name=me.name;done();}else show(0);
 })();

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex"><title>LunyConnect Host</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Inter:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1F1F21;--ice:#A3DFF2;--blue:#3FA9D3;--mut:#5C6B73}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font:500 15px/1.4 Inter,system-ui,sans-serif;color:var(--ink);background:linear-gradient(180deg,#F2FAFD,#CFEAF5);min-height:100dvh}
+main{max-width:520px;margin:0 auto;padding:18px 16px 60px}
+h1{font:900 26px Montserrat;margin:4px 0 2px}h1 span{color:var(--blue)}
+.sub{color:var(--mut);font-size:13px;margin-bottom:14px}
+.card{background:#fff;border-radius:18px;padding:14px;margin:12px 0;box-shadow:0 4px 18px rgba(31,31,33,.07)}
+.lbl{font:800 11px Montserrat;letter-spacing:.16em;text-transform:uppercase;color:var(--mut);margin-bottom:8px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+button{font:800 14px Montserrat;border:0;border-radius:14px;padding:13px 10px;background:var(--ink);color:#fff;cursor:pointer}
+button.ice{background:var(--ice);color:var(--ink)}button.ghost{background:#EEF3F5;color:var(--ink)}button.red{background:#D2312F}
+button:active{transform:scale(.97)}
+input,select{font:600 15px Inter;width:100%;padding:12px;border-radius:12px;border:2px solid #E2EAEE;margin-bottom:8px}
+.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}
+.st{font-size:13px;color:var(--mut);margin-top:8px}
+.gl{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid #EEF3F5;font-size:14px}
+.gl b{flex:1}.gl small{color:var(--mut)}.gl button{padding:7px 9px;font-size:11px;border-radius:10px}
+.gl.off{opacity:.45}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:99px;font-weight:700;opacity:0;transition:.3s;pointer-events:none;max-width:90vw;text-align:center}
+.toast.on{opacity:1}
+.pill{display:inline-block;background:#E8F6FB;border-radius:99px;padding:3px 10px;font-size:12px;font-weight:700;margin:2px 4px 2px 0}
+#lock{display:none}
+</style></head><body><main>
+<h1>Luny<span>Connect</span> Host</h1><div class="sub">Deine Fernbedienung für den TV heute Abend.</div>
+
+<div class="card" id="lock"><div class="lbl">Host-Key</div><input id="key" placeholder="Host-Key eingeben" autocomplete="off"><button onclick="saveKey()">Freischalten</button></div>
+
+<div id="app">
+<div class="card"><div class="lbl">Live-Status</div><div id="status">Lade…</div></div>
+
+<div class="card"><div class="lbl">Show</div>
+ <div class="g2"><button onclick="cmd('clip')">🎬 Intro-Clip</button><button class="ice" onclick="cmd('confetti')">🎉 Konfetti</button></div></div>
+
+<div class="card"><div class="lbl">Durchsage auf dem TV</div>
+ <input id="ann" maxlength="90" placeholder="z.B. Essen ist fertig 🍲">
+ <div class="g3" style="margin-bottom:8px"><button class="ghost" onclick="q('Essen ist fertig 🍲')">Essen</button><button class="ghost" onclick="q('Gruppenfoto in 2 Minuten 📸')">Foto</button><button class="ghost" onclick="q('Gleich geht es los! Alle nach vorne 🎤')">Bühne</button></div>
+ <button onclick="announce()">📣 Einblenden</button></div>
+
+<div class="card"><div class="lbl">Goodie-Verlosung</div>
+ <div class="g2"><button onclick="raffle(false)">🎡 Ohne Team</button><button class="ghost" onclick="raffle(true)">🎡 Alle</button></div>
+ <div class="st" id="rw"></div></div>
+
+<div class="card"><div class="lbl">Baum gemeinsam anzünden</div>
+ <div class="row"><input id="goal" type="number" value="400" min="50" step="50"><button onclick="cmd('lights',{goal:+$('goal').value})">🎄 Start</button></div>
+ <button class="ghost" style="width:100%" onclick="cmd('lights_stop')">Beenden</button></div>
+
+<div class="card"><div class="lbl">Live-Turnier (Geschenke-Jagd)</div>
+ <div class="g3"><button onclick="cmd('tourney',{min:2})">2 Min</button><button onclick="cmd('tourney',{min:3})">3 Min</button><button onclick="cmd('tourney',{min:5})">5 Min</button></div>
+ <button class="ghost" style="width:100%;margin-top:8px" onclick="cmd('tourney_stop')">Turnier beenden / ausblenden</button></div>
+
+<div class="card"><div class="lbl">Hintergrund-Video</div>
+ <div class="g2"><button class="ghost" onclick="cmd('bg',{on:true})">An</button><button class="red" onclick="cmd('bg',{on:false})">Aus (falls es ruckelt)</button></div></div>
+
+<div class="card"><div class="lbl">Gäste</div><div id="gl"></div><button class="ghost" style="width:100%;margin-top:8px" onclick="list()">Aktualisieren</button></div>
+<div class="sub" style="text-align:center">Recap und Poster: <a href="recap.html">recap.html</a></div>
+</div>
+</main><div class="toast" id="toast"></div>
+<script>
+var API="https://juxqmdfkuwojniudivbi.supabase.co/functions/v1/connect-api";
+function $(i){return document.getElementById(i);}
+var KEY=null;try{KEY=localStorage.getItem("lc_host");}catch(e){}
+var hk=(location.hash.match(/k=([\w-]+)/)||[])[1];if(hk){KEY=hk;try{localStorage.setItem("lc_host",hk);}catch(e){}history.replaceState(null,"",location.pathname);}
+function saveKey(){KEY=$("key").value.trim();try{localStorage.setItem("lc_host",KEY);}catch(e){}init();}
+function toast(t){var e=$("toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(function(){e.classList.remove("on");},2600);}
+function post(o){o.op="admin";o.key=KEY;return fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(o)}).then(function(r){return r.json();});}
+var LBL={clip:"Clip läuft",confetti:"Konfetti!",announce:"Durchsage läuft",lights:"Baum-Aktion gestartet",lights_stop:"Baum-Aktion beendet",tourney:"Turnier startet in 10 Sekunden",tourney_stop:"Turnier beendet",bg:"Hintergrund umgeschaltet",hide:"Ausgeblendet",unhide:"Wieder sichtbar",unsign:"Unterschrift gelöscht"};
+function cmd(c,extra){var o=extra||{};o.cmd=c;return post(o).then(function(r){if(r.error){toast(r.error);if(/Key/.test(r.error))lock();return r;}toast(LBL[c]||"OK");status(r.state);if(c==="hide"||c==="unhide"||c==="unsign")list();return r;}).catch(function(){toast("Keine Verbindung");});}
+function q(t){$("ann").value=t;}
+function announce(){var t=$("ann").value.trim();if(!t){toast("Text fehlt");return;}cmd("announce",{text:t});}
+function raffle(all){$("rw").textContent="Rad dreht sich auf dem TV…";cmd("raffle",{all:all}).then(function(r){if(r&&r.winner)$("rw").innerHTML="Gewinner: <b>"+esc(r.winner)+"</b> (aus "+r.pool+" Gästen). Erscheint nach dem Dreh auf dem TV.";});}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function status(st){st=st||{};var h=[],n=Date.now();
+ if(st.t){var s=st.t.start>n?"startet gleich":st.t.end>n?"läuft noch "+Math.ceil((st.t.end-n)/1000)+"s":"vorbei, Podium sichtbar";h.push('<span class="pill">🏆 Turnier: '+s+'</span>');}
+ if(st.l)h.push('<span class="pill">🎄 Baum-Aktion aktiv (Ziel '+st.l.goal+')</span>');
+ h.push('<span class="pill">🎞 Hintergrund '+(st.bgOff?"aus":"an")+'</span>');
+ if(window.__n!=null)h.unshift('<span class="pill">👥 '+window.__n+' eingecheckt</span>');
+ $("status").innerHTML=h.join("");}
+function list(){post({cmd:"list"}).then(function(r){if(r.error){if(/Key/.test(r.error))lock();toast(r.error);return;}var gl=$("gl");gl.textContent="";window.__n=r.guests.filter(function(x){return !x.hidden;}).length;status(r.state);
+ r.guests.slice().reverse().forEach(function(x){var d=document.createElement("div");d.className="gl"+(x.hidden?" off":"");var sc=x.scores||{};
+  d.innerHTML="<b>"+esc(x.name)+"</b><small>"+esc(x.role||"")+(sc.gifts?" · 🎁"+sc.gifts:"")+(sc.tower?" · 🏰"+sc.tower:"")+"</small>";
+  if(x.sig){var u=document.createElement("button");u.className="ghost";u.textContent="Unterschrift weg";u.onclick=function(){if(confirm("Unterschrift von "+x.name+" löschen?"))cmd("unsign",{gid:x.id});};d.append(u);}
+  var h=document.createElement("button");h.className=x.hidden?"ice":"red";h.textContent=x.hidden?"Zeigen":"Ausblenden";h.onclick=function(){cmd(x.hidden?"unhide":"hide",{gid:x.id});};d.append(h);gl.append(d);});
+ }).catch(function(){toast("Keine Verbindung");});}
+function lock(){$("lock").style.display="block";$("app").style.display="none";}
+function init(){if(!KEY){lock();return;}$("lock").style.display="none";$("app").style.display="block";list();}
+init();setInterval(function(){if(KEY&&document.visibilityState==="visible")list();},15000);
+</script></body></html>
