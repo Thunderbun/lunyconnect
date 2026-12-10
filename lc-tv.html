@@ -99,6 +99,18 @@ body.lcm-on .app,body.lcm-on #amb{visibility:hidden}
 #lcm .bub{position:absolute;bottom:calc(100% + var(--v)*.6);left:50%;transform:translate3d(-50%,0,0);background:#fff;border-radius:calc(var(--v)*1);padding:.35em .8em;font:900 calc(var(--v)*1.4) Montserrat;white-space:nowrap;box-shadow:0 6px 18px rgba(31,31,33,.15);animation:lcbub 2.6s ease-out forwards}
 @keyframes lcbub{0%{opacity:0;transform:translate3d(-50%,10px,0) scale(.6)}12%{opacity:1;transform:translate3d(-50%,0,0) scale(1.08)}20%{transform:translate3d(-50%,0,0) scale(1)}85%{opacity:1}100%{opacity:0;transform:translate3d(-50%,-8px,0)}}
 #lcm .ball{position:absolute;width:calc(var(--v)*1.6);height:calc(var(--v)*1.6);border-radius:50%;background:#fff;box-shadow:0 0 0 2px rgba(31,31,33,.12),inset -3px -3px 0 rgba(160,200,220,.6);z-index:6}
+#lcm .brg{display:grid;grid-template-columns:repeat(4,1fr);gap:calc(var(--v)*1.3);margin-top:calc(var(--v)*1.6)}
+#lcm .brc{display:grid;grid-template-columns:auto 1fr;gap:calc(var(--v)*1.2);align-items:center;padding:calc(var(--v)*1.2) calc(var(--v)*1.4);animation:lcpop .6s cubic-bezier(.2,1.4,.4,1) backwards;animation-delay:calc(var(--i)*70ms);position:relative}
+#lcm .brc.top{background:#1F1F21;color:#fff}
+#lcm .brc .gf{width:calc(var(--v)*5);height:calc(var(--v)*5);border-radius:calc(var(--v)*.8);position:relative;box-shadow:0 calc(var(--v)*.4) calc(var(--v)*1) rgba(31,31,33,.18);animation:lcGfB 2.6s ease-in-out infinite;animation-delay:calc(var(--i)*-.4s)}
+#lcm .brc .gf:before,#lcm .brc .gf:after{content:"";position:absolute;background:var(--r)}
+#lcm .brc .gf:before{left:42%;width:16%;top:0;bottom:0}#lcm .brc .gf:after{top:42%;height:16%;left:0;right:0}
+@keyframes lcGfB{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg) translate3d(0,-.5vh,0)}}
+#lcm .brc .bn{font:900 calc(var(--v)*2) Montserrat;letter-spacing:-.01em;white-space:nowrap}
+#lcm .brc .bt{font:600 calc(var(--v)*1.15)/1.3 Inter;opacity:.7;margin-top:calc(var(--v)*.2)}
+#lcm .brc .bc{font:800 calc(var(--v)*1.2) Montserrat;color:#2E8DB8;margin-top:calc(var(--v)*.4)}
+#lcm .brc.top .bc{color:#A3DFF2}
+#lcm .brc .cw{position:absolute;right:calc(var(--v)*1);top:calc(var(--v)*.6);font-size:calc(var(--v)*2)}
 /* takeover */
 #lcm .to{position:absolute;inset:0;z-index:20;display:grid;place-items:center;background:rgba(220,241,249,.94);opacity:0;transition:opacity .4s;pointer-events:none}
 #lcm .to.on{opacity:1}
@@ -194,6 +206,7 @@ body.lcm-on .app,body.lcm-on #amb{visibility:hidden}
   <section class="sl" data-k="parade"><div class="lc-pr"><div class="hill h2"></div><div class="hill"></div><div id="lcParade"></div></div><div class="prtitle"><div class="lc-lbl">Live aus dem Office</div><h2 class="lc-disp">Winter-Parade</h2></div></section>
   <section class="sl" data-k="leader"><div class="lbh"><div><div class="lc-lbl">Minigames · live vom Handy</div><h2 class="lc-disp">Highscores</h2></div><div class="mini-qr"><div class="qr" id="lcQr2"></div><div class="lc-lbl">Scan &amp; spiel mit</div></div></div>
     <div class="lb2"><div><div class="bh">🎁 Geschenke-Jagd <small>Goodies fangen, Kohle meiden</small></div><div class="lc-rows" id="lcRows"></div></div><div><div class="bh">🏰 Geschenke-Turm <small>so hoch stapeln wie möglich</small></div><div class="lc-rows" id="lcRows2"></div></div></div></section>
+  <section class="sl" data-k="brands"><div class="lbh"><div><div class="lc-lbl">Goodie Bag · Danke an unsere Partner</div><h2 class="lc-disp">Goodie-Battle</h2></div><div class="lc-lbl" id="lcBrSub" style="text-align:right;max-width:34vw;line-height:1.5"></div></div><div class="brg" id="lcBr"></div></section>
   <section class="sl" data-k="reach"><div class="rc">
     <div><div class="lc-lbl">Reichweite im Raum</div><div class="lc-disp bigN" id="lcReach">0</div><div class="sub" id="lcReachSub"></div></div>
     <div class="cg" id="lcCg"></div></div></section>
@@ -437,7 +450,13 @@ var LCM=(function(){
   root.classList.toggle("nolane",k==="parade"||k==="logo");root.classList.toggle("logo",k==="logo");if(k==="logo")logoAnim();render(k);
   if(si===0&&i!==0){cycles++;if(cycles%3===0)playClip(false);}}
  function slideMs(){return slides[si].dataset.k==="logo"?12000:SLIDE_MS;}
+ var LCB=[["Hitschies","#E8407A","#FFD84D","Zuckerschock: doppelte Punkte"],["Franzi Likör","#7A3B8F","#F2C230","Beschwipst: Steuerung gespiegelt"],["Royal Nuts","#C9822B","#5A2E12","Nuts: +5 Punkte"],["More","#111111","#A3DFF2","MORE: Geschenkregen"],["Snackel","#2FA35A","#F4F1E6","Snackpause: Zeitlupe"],["Jean & Len","#F2EDE4","#1F1F21","Frisch gestylt: XXL-Fänger"],["Russell","#D2312F","#F4F4F2","Magnet: Geschenke kommen zu dir"]];
+ function gmatch(n){var h=0;n=String(n||"").toLowerCase();for(var i=0;i<n.length;i++)h=(h*31+n.charCodeAt(i))>>>0;return LCB[h%LCB.length][0];}
+ function brandTot(){var t={};guests.forEach(function(gu){var bc=gu.scores&&gu.scores.bc;if(bc)for(var k in bc)t[k]=(t[k]||0)+(+bc[k]||0);});return t;}
  function render(k){
+  if(k==="brands"){var br=g("lcBr"),t=brandTot(),mx=0,tn=null,sum=0;LCB.forEach(function(b){var c=t[b[0]]||0;sum+=c;if(c>mx){mx=c;tn=b[0];}});br.textContent="";
+   LCB.slice().sort(function(a,b){return (t[b[0]]||0)-(t[a[0]]||0);}).forEach(function(b,i){var c=mk("div","glass brc"+(tn===b[0]?" top":""));c.style.setProperty("--i",i);var gf=mk("div","gf");gf.style.background=b[1];gf.style.setProperty("--r",b[2]);var d=mk("div");d.append(mk("div","bn",b[0]),mk("div","bt",b[3]),mk("div","bc",(t[b[0]]||0)+"× gefangen"));c.append(gf,d);if(tn===b[0])c.append(mk("div","cw","👑"));br.append(c);});
+   g("lcBrSub").textContent=sum?"Lieblings-Goodie des Abends: "+tn+". "+sum+" Brand-Geschenke wurden schon gefangen.":"In jedem Brand-Geschenk steckt ein Spezialeffekt. Fang sie im Minigame.";}
   if(k==="checkin"){var r=g("lcRecent");r.textContent="";guests.slice(-7).reverse().forEach(function(gu){var im=mk("img");im.src=avUrl(gu.avatar);r.append(im);});}
   if(k==="guestbook"){var gb=g("lcGb"),list=guests.filter(function(x){return x.sig;}),per=8,pages=Math.max(1,Math.ceil(list.length/per)),pg=Math.floor((Date.now()/SLIDE_MS))%pages;gb.textContent="";
    if(!list.length)gb.append(mk("div","empty","Noch keine Unterschriften. Scan den QR-Code und sei die erste Person im Gästebuch."));
@@ -471,7 +490,7 @@ var LCM=(function(){
  function toast(img,txt){var t=g("lcToast");t.textContent="";if(img){var im=mk("img");im.src=img;t.append(im);}t.append(document.createTextNode(txt));t.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(function(){t.classList.remove("on");},4200);}
  function confetti(){var c=g("lcConf");for(var i=0;i<46;i++){var e=mk("i");e.style.left=(Math.random()*100)+"%";e.style.background=["#A3DFF2","#fff","#D2312F","#2FA35A","#F2C230","#3FA9D3"][i%6];e.style.setProperty("--dx",(Math.random()*30-15)+"vw");e.style.setProperty("--r",(Math.random()*900-450)+"deg");e.style.animationDelay=(Math.random()*.6)+"s";c.append(e);setTimeout(function(x){return function(){x.remove();};}(e),4200);}}
  /* live events */
- function takeover(gu,done){busy=true;g("lcToImg").src=avUrl(gu.avatar);g("lcToWho").textContent=gu.name;g("lcToSub").textContent=sub(gu);g("lcToSig").innerHTML=gu.sig?sigSvg(gu.sig,true):"";var to=g("lcTo");to.classList.remove("on");void to.offsetWidth;to.classList.add("on");bells();confetti();
+ function takeover(gu,done){busy=true;g("lcToImg").src=avUrl(gu.avatar);g("lcToWho").textContent=gu.name;g("lcToSub").textContent=(sub(gu)?sub(gu)+" · ":"")+"Goodie-Match: "+gmatch(gu.name);g("lcToSig").innerHTML=gu.sig?sigSvg(gu.sig,true):"";var to=g("lcTo");to.classList.remove("on");void to.offsetWidth;to.classList.add("on");bells();confetti();
   setTimeout(function(){to.classList.remove("on");busy=false;done&&done();},8500);}
  function nextQ(){if(busy||!queue.length)return;var ev=queue.shift(),gu=byId[ev.guest_id];if(!gu)return nextQ();
   if(ev.kind==="checkin"){takeover(gu,nextQ);return;}
