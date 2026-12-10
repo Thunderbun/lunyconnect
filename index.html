@@ -138,7 +138,7 @@ input[type=text]:focus{border-color:var(--deep)}
   <!-- 3 done -->
   <section id="s3" class="hide">
     <h1 style="font-size:32px">Du bist auf der Wall! 🎄</h1>
-    <div class="card me"><canvas id="meA" width="160" height="200"></canvas><div><div class="n" id="meN"></div><div class="s" id="meS">Schau mal auf den Fernseher.</div></div></div>
+    <div class="card me"><canvas id="meA" width="160" height="200"></canvas><div><div class="n" id="meN"></div><div class="s" id="meS">Schau mal auf den Fernseher.</div><button class="btn ice" id="meE" style="margin-top:10px;padding:10px 16px;font-size:14px;width:auto">🎨 Avatar anpassen</button></div></div>
     <div class="card" id="gm" style="display:flex;gap:12px;align-items:center;margin:12px 0 14px"><div id="gmI" style="width:46px;height:46px;border-radius:12px;flex:none;display:grid;place-items:center;font-size:24px">🎁</div><div><div class="lbl" style="margin:0 0 2px">Dein Goodie-Match heute</div><b id="gmN" style="font:800 18px Montserrat"></b><div id="gmT" style="font-size:13px;color:var(--mut);margin-top:2px"></div></div></div>
     <div class="lbl">Mach was auf dem TV</div>
     <div class="acts">
@@ -393,8 +393,8 @@ function paint(cv,a){var x=cv.getContext("2d");x.imageSmoothingEnabled=false;x.c
 function buildAv(){var t=$("tabs");t.innerHTML="";CATS.forEach(function(c){var b=document.createElement("button");b.className="tab"+(cat===c[0]?" on":"");b.textContent=c[1];b.onclick=function(){cat=c[0];buildAv();};t.appendChild(b);});
  paint($("prev"),st.av);var o=$("opts");o.innerHTML="";PAV.N[cat].forEach(function(name,i){var a=JSON.parse(JSON.stringify(st.av));a[cat]=i;var d=document.createElement("button");d.className="opt"+(st.av[cat]===i?" on":"");var cv=document.createElement("canvas");cv.width=48;cv.height=60;paint(cv,a);d.appendChild(cv);d.appendChild(document.createTextNode(name));d.onclick=function(){st.av[cat]=i;LS.set("lc_av",st.av);buildAv();};o.appendChild(d);});}
 $("dice").onclick=function(){st.av=PAV.rnd();LS.set("lc_av",st.av);buildAv();};
-$("back1").onclick=function(){show(me?3:0);};
-$("go1").onclick=function(){if(me){post({op:"update",id:me.id,token:me.token,avatar:st.av}).then(function(){toast("Avatar ist auf dem TV aktualisiert");});done();return;}show(2);sizePad();};
+$("back1").onclick=function(){if(me){if(window.__avSnap){st.av=JSON.parse(window.__avSnap);LS.set("lc_av",st.av);}done();return;}show(0);};
+$("go1").onclick=function(){if(me){LS.set("lc_av",st.av);post({op:"update",id:me.id,token:me.token,avatar:st.av}).then(function(r){toast(r&&r.ok?"Avatar ist auf dem TV aktualisiert":"Speichern hat nicht geklappt, bitte nochmal");}).catch(function(){toast("Keine Verbindung, bitte nochmal speichern");});done();return;}show(2);sizePad();};
 
 /* step 2: signature */
 var cv=$("sig"),ctx=cv.getContext("2d"),strokes=[],cur=null,dpr=Math.min(3,window.devicePixelRatio||1);
@@ -425,7 +425,8 @@ function gmatch(n){var h=0;n=String(n||"").toLowerCase();for(var i=0;i<n.length;
 function done(){show(3);try{var gmb=gmatch(me.name);$("gmN").textContent=gmb.n;$("gmI").style.background=gmb.c;$("gmT").textContent="Such es in deiner Goodie Bag. Im Minigame gibt es dafür einen Spezialeffekt.";}catch(e){}paint($("meA"),st.av);$("meN").textContent=me.name;renderBests();}
 document.querySelectorAll(".act[data-a]").forEach(function(b){b.onclick=function(){if(b.classList.contains("cool"))return;b.classList.add("cool");setTimeout(function(){b.classList.remove("cool");},2200);
  post({op:"act",id:me.id,token:me.token,act:b.dataset.a}).then(function(r){toast(r&&r.ok?"Läuft auf dem TV!":"Kurz warten…");}).catch(function(){toast("Keine Verbindung");});};});
-$("edit").onclick=function(){show(1);buildAv();};
+function editAv(){window.__avSnap=JSON.stringify(st.av);show(1);buildAv();$("go1").textContent="Speichern";$("back1").textContent="Abbrechen";}
+$("edit").onclick=editAv;$("meA").onclick=editAv;$("meE").onclick=editAv;
 
 /* ===== Minigames: Geschenke-Jagd (brand goodies with gags) + Geschenke-Turm (stacker) ===== */
 var BRANDS=[
