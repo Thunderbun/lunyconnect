@@ -92,10 +92,9 @@ input[type=text]:focus{border-color:var(--deep)}
     <h1>Willkommen beim X-Mas Meet-up!</h1>
     <p class="lead">Check dich ein, bau dir deinen Pixel-Avatar und unterschreib im Gästebuch. Danach läufst du live über den Fernseher im Office.</p>
     <div class="card">
-      <div class="lbl" style="margin-top:0">Wer bist du?</div>
-      <div class="chips" id="chips"></div>
-      <div class="lbl">Oder Name eintippen</div>
+      <div class="lbl" style="margin-top:0">Wie heißt du?</div>
       <input type="text" id="name" maxlength="40" placeholder="Dein Name oder Creator-Name" autocomplete="off">
+      <div class="chips hide" id="chips"></div>
       <div class="lbl">Ich bin hier als</div>
       <div class="chips" id="roles"></div>
       <div class="lbl">Handle (optional)</div>
@@ -308,10 +307,11 @@ var taken={};
 fetch(API).then(function(r){return r.json();}).then(function(d){(d.guests||[]).forEach(function(g){if(g.creator_key)taken[g.creator_key]=1;});renderChips();}).catch(function(){});
 function renderChips(){var c=$("chips");c.innerHTML="";LC_GUESTS.forEach(function(g){var b=document.createElement("button");b.className="chip"+(st.key===g.k?" on":"")+(taken[g.k]&&st.key!==g.k?" done":"");b.textContent=(taken[g.k]?"✓ ":"")+g.n;b.onclick=function(){st.key=st.key===g.k?"":g.k;$("name").value=st.key?g.n:"";st.role="Creator";renderChips();renderRoles();};c.appendChild(b);});}
 var ROLES=["Creator","Begleitung","Brand","Team LunyOne","Gast"];
-function renderRoles(){var c=$("roles");c.innerHTML="";ROLES.forEach(function(r){var b=document.createElement("button");b.className="chip"+(st.role===r?" on":"");b.textContent=r;b.onclick=function(){st.role=r;if(r!=="Creator"&&st.key){st.key="";renderChips();}renderRoles();};c.appendChild(b);});}
+function renderRoles(){var c=$("roles");c.innerHTML="";ROLES.forEach(function(r){var b=document.createElement("button");b.className="chip"+(st.role===r?" on":"");b.textContent=r;b.onclick=function(){st.role=r;renderRoles();};c.appendChild(b);});}
 renderChips();renderRoles();
-$("name").oninput=function(){var v=this.value.trim().toLowerCase();var hit=LC_GUESTS.filter(function(g){return g.n.toLowerCase()===v;})[0];st.key=hit?hit.k:"";renderChips();};
-$("go0").onclick=function(){var n=$("name").value.trim();if(n.length<2){$("e0").textContent="Bitte gib deinen Namen ein.";return;}$("e0").textContent="";st.name=n;st.handle=$("handle").value.trim();show(1);buildAv();};
+function norm(x){return String(x||"").toLowerCase().replace(/[^a-z0-9äöü]/g,"");}
+$("name").oninput=function(){var v=norm(this.value);var hit=v.length>2&&LC_GUESTS.filter(function(g){return norm(g.n)===v||g.k===v||norm(g.n.split(" (")[0])===v;})[0];st.key=hit?hit.k:"";};
+$("go0").onclick=function(){$("name").oninput();var n=$("name").value.trim();if(n.length<2){$("e0").textContent="Bitte gib deinen Namen ein.";return;}$("e0").textContent="";st.name=n;st.handle=$("handle").value.trim();show(1);buildAv();};
 
 /* step 1: avatar */
 var CATS=[["hat","Kopf"],["h","Haare"],["hc","Haarfarbe"],["s","Haut"],["e","Augen"],["m","Mund"],["b","Bart"],["t","Outfit"],["tc","Farbe"],["a","Extra"],["bg","Hintergrund"]];
